@@ -1,20 +1,24 @@
 :root { color-scheme: light dark; }
 * { box-sizing: border-box; }
 body {
-  margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 24px; padding: 24px;
   font: 16px/24px system-ui, sans-serif;
   background: var(--surface-container); color: var(--on-surface);
 }
 main {
-  display: flex; flex-direction: column; width: 100%; max-width: 560px; min-height: 680px;
-  padding: 32px; border-radius: 28px; background: var(--surface);
+  display: flex; flex-direction: column; width: 560px; max-width: 100%; min-height: 744px;
+  padding: 24px 32px 32px; border-radius: 28px; background: var(--surface);
 }
-section { flex: 1; animation: enter 300ms cubic-bezier(.2, 0, 0, 1); }
-@keyframes enter { from { opacity: 0; translate: 0 12px; } }
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-weight: 500; }
+header img { width: 36px; height: 36px; }
+/* Steps come in from the side they are on. */
+section { --from: 40px; flex: 1; animation: enter 350ms cubic-bezier(.2, 0, 0, 1); }
+.backwards section { --from: -40px; }
+@keyframes enter { from { opacity: 0; translate: var(--from) 0; } }
 h1 { margin: 28px 0 8px; font-size: 28px; line-height: 36px; font-weight: 500; }
 p { margin: 0 0 12px; color: var(--on-surface-variant); }
-ul { margin: 0 0 12px; padding-left: 20px; color: var(--on-surface-variant); }
-li + li { margin-top: 4px; }
+section ul { margin: 0 0 12px; padding-left: 20px; color: var(--on-surface-variant); }
+section li + li { margin-top: 4px; }
 strong { font-weight: 600; color: var(--on-surface); }
 a { color: var(--primary); }
 .credit { font-size: 14px; }
@@ -35,7 +39,7 @@ h1:focus-visible { outline: none; }
 }
 .switch input:checked { background: var(--primary); border-color: var(--primary); }
 .switch input:checked::before { background: var(--on-primary); translate: 20px 0; scale: 1.5; }
-#swatches { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 20px 0 12px; }
+#swatches { display: grid; grid-template-columns: repeat(7, 44px); justify-content: space-between; gap: 16px 0; margin: 20px 0 12px; }
 #swatches button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--swatch); cursor: pointer; }
 #swatches [aria-pressed="true"] { outline: 3px solid var(--primary); outline-offset: 3px; }
 input[type="color"] { width: 52px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -45,8 +49,34 @@ footer button { font: inherit; font-weight: 500; height: 40px; padding: 0 24px; 
 #back { justify-self: start; margin-left: -24px; background: none; color: var(--primary); }
 #next { grid-column: 3; justify-self: end; background: var(--primary); color: var(--on-primary); }
 #progress { grid-column: 2; display: flex; gap: 8px; }
-#progress i { width: 8px; height: 8px; border-radius: 4px; background: var(--outline-variant); transition: width 200ms, background 200ms; }
-#progress i.current { width: 24px; background: var(--primary); }
+#progress i { width: 8px; height: 8px; border-radius: 4px; overflow: hidden; background: var(--outline-variant); transition: width 350ms cubic-bezier(.2, 0, 0, 1); }
+#progress i::before { content: ""; display: block; height: 100%; background: var(--primary); opacity: 0; transition: opacity 350ms; }
+#progress i.current { width: 24px; }
+#progress i.current::before { opacity: 1; }
+
+/* Hover, press and ripple, all in the color of the text. */
+button, .switch { position: relative; overflow: hidden; }
+button::after, .switch::after {
+  content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; pointer-events: none; transition: opacity 150ms;
+}
+:is(button, .switch):hover::after { opacity: .08; }
+:is(button, .switch):focus-visible::after { opacity: .1; }
+.ripple { position: absolute; border-radius: 50%; background: currentColor; pointer-events: none; }
+#swatches button { color: #fff; transition: scale 200ms cubic-bezier(.2, 0, 0, 1); }
+#swatches button:hover { scale: 1.08; }
+#swatches button:hover::after { opacity: .16; }
+
+/* What is supported slides out from behind the last step, or sits below it in a narrow window. */
+#supported { width: 560px; max-width: 100%; }
+#supported h2 { margin: 0 0 12px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--on-surface-variant); }
+#supported ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+#supported li { padding: 6px 16px; border-radius: 16px; font-size: 14px; line-height: 20px; background: var(--secondary-container); color: var(--on-secondary-container); }
+#supported :is(h2, li) { animation: arrive 450ms calc(250ms + var(--index, 0) * 45ms) cubic-bezier(.2, 0, 0, 1) backwards; }
+@keyframes arrive { from { opacity: 0; translate: var(--away, 0 -24px); } }
+@media (min-width: 1000px) {
+  #supported { --away: -48px 0; position: absolute; top: 50%; left: calc(50% + 280px + 32px); width: 176px; translate: 0 -50%; }
+  #supported ul { flex-direction: column; align-items: flex-start; }
+}
 
 /* Pictures. Each plays "before", changes, and rests on "after" for a while. */
 .demo {
@@ -57,7 +87,7 @@ footer button { font: inherit; font-weight: 500; height: 40px; padding: 0 24px; 
 .window {
   --page: var(--surface); --part: var(--surface-container); --accent: var(--primary); --soft: var(--secondary-container); --line: var(--on-surface-variant);
   grid-area: 1 / 1; position: relative; width: 256px; height: 160px; overflow: hidden;
-  border-radius: 12px; background: var(--part); outline: 1px solid var(--outline-variant); transition: background 300ms;
+  border-radius: 12px; background: var(--part); outline: 1px solid var(--outline-variant);
 }
 .window.light {
   --page: #fff; --part: var(--light-surface-container); --accent: var(--light-primary);
@@ -144,6 +174,8 @@ figcaption { margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--o
 }
 @media (max-width: 560px) {
   main { padding: 20px; }
+  #swatches { grid-template-columns: repeat(7, 36px); }
+  #swatches button { width: 36px; height: 36px; }
   .doc { width: 128px; }
   .doc .page { inset-inline: 12px; }
   .doc b { max-width: 72px; }

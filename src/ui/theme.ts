@@ -1,10 +1,17 @@
 import { type Palettes, buildPalettes, toneHex } from "../content/palette";
 import type { Settings } from "../settings";
 
-/** The colors offered in the popup and in onboarding, in hue order. */
-export const SWATCHES: Record<string, string> = {
+/** Preset colors by name, in hue order. */
+type Swatches = Record<string, string>;
+export const SWATCHES: Swatches = {
   Red: "#b3261e", Orange: "#a35200", Green: "#386a20", Teal: "#006a6a",
   Blue: "#0061a4", Purple: "#6750a4", Pink: "#b3406a",
+};
+/** The same and the ones between them, for pages with more room. */
+export const MORE_SWATCHES: Swatches = {
+  Red: "#b3261e", Orange: "#a35200", Amber: "#815600", Yellow: "#6d5e00", Lime: "#506600",
+  Green: "#386a20", Emerald: "#006d42", Teal: "#006a6a", Cyan: "#00658a", Blue: "#0061a4",
+  Indigo: "#4355b9", Purple: "#6750a4", Magenta: "#8b418f", Pink: "#b3406a",
 };
 
 export const dark = matchMedia("(prefers-color-scheme: dark)");
@@ -23,21 +30,39 @@ const ROLES: Record<string, [palette: keyof Palettes, light: number, dark: numbe
   "on-secondary-container": ["secondary", 10, 90],
 };
 
-/** Colors an extension page with the chosen palette, through a CSS variable for each role. */
+/** Each role's variable, and the same for pictures of a light and a dark page, whatever the system uses. */
+const VARIABLES = Object.keys(ROLES).flatMap((role) => [`--${role}`, `--light-${role}`, `--dark-${role}`]);
+// Only variables that are known to be colors can fade.
+for (const name of VARIABLES) {
+  CSS.registerProperty({ name, syntax: "<color>", inherits: true, initialValue: "transparent" });
+}
+
+let painted = false;
+
+/**
+ * Colors an extension page with the chosen palette, through a CSS variable for each
+ * role. Later changes fade, all at once because it is the variables that do.
+ */
 export function paint(settings: Settings) {
   const palettes = buildPalettes(settings);
   const { style } = document.documentElement;
+  if (painted && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    style.transition = VARIABLES.map((name) => `${name} 400ms ease`).join(", ");
+  }
   for (const [role, [name, light, darkTone]] of Object.entries(ROLES)) {
     style.setProperty(`--${role}`, toneHex(palettes[name], dark.matches ? darkTone : light));
-    // For pictures of a light and a dark page, whatever the system uses.
     style.setProperty(`--light-${role}`, toneHex(palettes[name], light));
     style.setProperty(`--dark-${role}`, toneHex(palettes[name], darkTone));
   }
+  if (painted) return;
+  // Settles the first colors, which would otherwise count as a change too.
+  getComputedStyle(document.documentElement).getPropertyValue("--surface");
+  painted = true;
 }
 
 /** Fills a container with a button for each color. A button's value is its color. */
-export function addSwatches(container: HTMLElement, pick: (color: string) => void) {
-  for (const [name, color] of Object.entries(SWATCHES)) {
+export function addSwatches(container: HTMLElement, swatches: Swatches, pick: (color: string) => void) {
+  for (const [name, color] of Object.entries(swatches)) {
     const button = document.createElement("button");
     button.type = "button";
     button.value = color;

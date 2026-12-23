@@ -36,8 +36,16 @@ p { margin: 0; font-size: 12px; line-height: 16px; color: var(--on-surface-varia
 /* Most changes show at once, so only a longer wait dims the controls. */
 input, #swatches button, #variants button { transition: opacity 100ms; }
 [aria-busy="true"] :is(input, #swatches button, #variants button) { opacity: .5; transition-delay: 150ms; }
+h1 img { display: none; }
 /* The same controls as the options page. */
 .page { width: auto; max-width: 480px; margin: 0 auto; padding: 32px 24px; }
 html:has(.page) { background: var(--surface); }
-.page #swatches { justify-content: flex-start; gap: 16px; }
-.page #variants { grid-template-columns: repeat(4, 1fr); }
+.page h1 { display: flex; align-items: center; gap: 12px; font-size: 22px; line-height: 28px; font-weight: 500; }
+.page h1 img { display: block; width: 40px; height: 40px; }
+@media (min-width: 800px) {
+  .page { display: grid; grid-template-columns: 320px 1fr; gap: 40px; align-items: start; max-width: 1120px; padding: 40px; }
+  .page #controls { position: sticky; top: 40px; }
+  .page > section > h2 { margin-top: 12px; }
+  .page #apps { columns: 260px; column-gap: 12px; }
+  .page .card { break-inside: avoid; margin: 0 0 12px; }
+}

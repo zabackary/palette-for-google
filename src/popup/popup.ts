@@ -1,6 +1,6 @@
 import { DEFAULTS, type Settings, VARIANTS, type Variant, loadSettings } from "../settings";
 import { APPS, type App, SITES, appForUrl } from "../sites";
-import { addSwatches, dark, paint } from "../ui/theme";
+import { SWATCHES, addSwatches, dark, paint } from "../ui/theme";
 
 type ToggleName = "apps" | "forceDark" | "tintContent";
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -68,7 +68,7 @@ function render() {
   document.body.ariaBusy = String(applying);
 }
 
-addSwatches($("swatches"), (seed) => update({ seed }));
+addSwatches($("swatches"), SWATCHES, (seed) => update({ seed }));
 for (const [value, name] of Object.entries(VARIANTS)) {
   const b = document.createElement("button");
   b.value = value;
@@ -161,6 +161,8 @@ loadSettings().then((s) => {
   render();
 });
 if (isOptions) {
+  // Beside the apps there is room to keep everything else together.
+  $("controls").append($("motion"));
   // Unlike the popup, this stays open while things change elsewhere.
   chrome.storage.onChanged.addListener(async (_changes, area) => {
     if (area !== "sync" || applying) return;

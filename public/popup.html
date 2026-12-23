@@ -6,26 +6,28 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <header>
-      <h1>Palette for Google</h1>
-      <input id="enabled" type="checkbox" role="switch" aria-label="Theme Google apps" />
-    </header>
-    <section>
-      <h2>Color</h2>
-      <div id="swatches" role="group" aria-label="Preset colors"></div>
-      <label class="row">Custom color <input id="seed" type="color" /></label>
-    </section>
-    <section>
-      <h2>Style</h2>
-      <div id="variants" role="group" aria-label="Palette style"></div>
-    </section>
+    <div id="controls">
+      <header>
+        <h1><img src="icons/128.png" alt="" />Palette for Google</h1>
+        <input id="enabled" type="checkbox" role="switch" aria-label="Theme Google apps" />
+      </header>
+      <section>
+        <h2>Color</h2>
+        <div id="swatches" role="group" aria-label="Preset colors"></div>
+        <label class="row">Custom color <input id="seed" type="color" /></label>
+      </section>
+      <section>
+        <h2>Style</h2>
+        <div id="variants" role="group" aria-label="Palette style"></div>
+      </section>
+    </div>
     <section>
       <h2>Apps</h2>
       <p id="unsupported" hidden>The open tab isn't an app this extension themes.</p>
       <div id="apps"></div>
       <button id="show-all" aria-controls="apps" aria-expanded="false">Show all apps</button>
     </section>
-    <section>
+    <section id="motion">
       <h2>Motion</h2>
       <label class="row">Add animations for legacy applications <input id="animations" type="checkbox" /></label>
       <p>Adds certain missing animations to older applications, like Google Docs.</p>

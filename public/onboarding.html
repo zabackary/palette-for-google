@@ -9,12 +9,13 @@
   </head>
   <body>
     <main>
+      <header><img src="icons/128.png" alt="" /> Palette for Google</header>
       <section data-step="color">
         <div class="demo" aria-hidden="true">
           <div class="window themed"><i class="bar"></i><i class="side"></i><i class="sheet"></i><i class="fab"></i></div>
         </div>
-        <h1 tabindex="-1">Welcome to Palette for Google</h1>
-        <p>Pick a color, and your Google apps will follow it. You can change all of this later from the extension's button in the toolbar.</p>
+        <h1 tabindex="-1">Welcome! Pick a color</h1>
+        <p>Your Google apps will follow it. You can change all of this later from the extension's button in the toolbar.</p>
         <div id="swatches" role="group" aria-label="Preset colors"></div>
         <label class="row">Custom color <input id="seed" type="color" /></label>
       </section>
@@ -67,6 +68,10 @@
         <button id="next" type="button">Next</button>
       </footer>
     </main>
+    <aside id="supported" hidden>
+      <h2>Works with</h2>
+      <ul></ul>
+    </aside>
     <script src="onboarding.js"></script>
   </body>
 </html>

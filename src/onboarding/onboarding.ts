@@ -1,6 +1,7 @@
 import { DEFAULTS, type Settings, loadSettings } from "../settings";
 import { APPS, type App, SITES } from "../sites";
-import { addSwatches, dark, paint } from "../ui/theme";
+import { addRipples } from "../ui/ripple";
+import { MORE_SWATCHES, addSwatches, dark, paint } from "../ui/theme";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const sections = [...document.querySelectorAll<HTMLElement>("[data-step]")];
@@ -40,13 +41,12 @@ function render() {
   $("back").style.visibility = index ? "" : "hidden";
   $("next").textContent = index === all.length - 1 ? "Done" : "Next";
   $("progress").ariaLabel = `Step ${index + 1} of ${all.length}`;
-  $("progress").replaceChildren(
-    ...all.map((section) => {
-      const dot = document.createElement("i");
-      dot.classList.toggle("current", section === current);
-      return dot;
-    }),
-  );
+  // Keeps the dots there are, so that they can animate.
+  const dots = $("progress");
+  while (dots.childElementCount > all.length) dots.lastElementChild!.remove();
+  while (dots.childElementCount < all.length) dots.append(document.createElement("i"));
+  [...dots.children].forEach((dot, i) => dot.classList.toggle("current", i === index));
+  $("supported").hidden = current.dataset.step !== "done";
 }
 
 async function move(by: number) {
@@ -58,6 +58,7 @@ async function move(by: number) {
     return;
   }
   current = next;
+  document.body.classList.toggle("backwards", by < 0);
   render();
   // Lets a screen reader read the new step out.
   current.querySelector("h1")!.focus();
@@ -65,7 +66,14 @@ async function move(by: number) {
 
 $("dark-apps").textContent = names(LIGHT_ONLY);
 $("content-apps").textContent = names(WITH_CONTENT);
-addSwatches($("swatches"), (seed) => update({ seed }));
+addSwatches($("swatches"), MORE_SWATCHES, (seed) => update({ seed }));
+APPS.forEach((app, i) => {
+  const item = document.createElement("li");
+  item.textContent = SITES[app].name;
+  item.style.setProperty("--index", String(i + 1));
+  $("supported").querySelector("ul")!.append(item);
+});
+addRipples("button, .switch");
 const onChange = (id: string, change: (input: HTMLInputElement) => Partial<Settings>) => {
   const input = $<HTMLInputElement>(id);
   input.onchange = () => update(change(input));
