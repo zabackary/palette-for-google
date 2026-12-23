@@ -1,0 +1,38 @@
+:root { color-scheme: light dark; }
+body {
+  width: 288px; margin: 0; padding: 16px; box-sizing: border-box;
+  font: 14px/20px system-ui, sans-serif;
+  background: var(--surface); color: var(--on-surface);
+}
+header, .row { display: flex; align-items: center; justify-content: space-between; }
+h1 { font-size: 16px; line-height: 24px; font-weight: 600; margin: 0; }
+h2 { font-size: 12px; line-height: 16px; font-weight: 600; margin: 20px 0 8px; color: var(--on-surface-variant); }
+.row { min-height: 36px; }
+#swatches { display: flex; justify-content: space-between; margin-bottom: 4px; }
+#swatches button { width: 28px; height: 28px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: var(--swatch); }
+#swatches [aria-pressed="true"] { outline: 2px solid var(--primary); outline-offset: 2px; }
+#variants { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#variants button {
+  font: inherit; padding: 6px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--outline); background: none; color: inherit;
+}
+#variants [aria-pressed="true"] { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; }
+input[type="checkbox"] { flex: none; margin-left: 12px; width: 18px; height: 18px; accent-color: var(--primary); }
+input[type="color"] { width: 40px; height: 28px; padding: 0; border: 0; background: none; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+[hidden] { display: none !important; }
+#show-all { font: inherit; font-weight: 600; color: var(--primary); background: none; border: 0; padding: 8px 0; cursor: pointer; }
+p { margin: 0; font-size: 12px; line-height: 16px; color: var(--on-surface-variant); }
+.card { border-radius: 12px; background: var(--surface-container); overflow: hidden; }
+.card + .card { margin-top: 8px; }
+.card-head { font-weight: 600; padding: 4px 12px; }
+.options { padding: 4px 12px 12px; border-top: 1px solid var(--surface); }
+.options .hint:first-child { padding-top: 8px; }
+.options .hint + .row { margin-top: 4px; }
+/* With every app shown there are no explanations, so apps without options are a single row. */
+.all .hint { display: none; }
+.all .options { padding-bottom: 4px; }
+.all .options:not(:has(.row)) { display: none; }
+/* Most changes show at once, so only a longer wait dims the controls. */
+input, #swatches button, #variants button { transition: opacity 100ms; }
+[aria-busy="true"] :is(input, #swatches button, #variants button) { opacity: .5; transition-delay: 150ms; }

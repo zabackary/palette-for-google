@@ -1,0 +1,186 @@
+import { buildColorMap, buildPalettes } from "../content/palette";
+import { DEFAULTS, type Settings, VARIANTS, type Variant, loadSettings } from "../settings";
+import { APPS, type App, SITES, appForUrl } from "../sites";
+
+/** In hue order. */
+const SWATCHES: Record<string, string> = {
+  Red: "#b3261e", Orange: "#a35200", Green: "#386a20", Teal: "#006a6a",
+  Blue: "#0061a4", Purple: "#6750a4", Pink: "#b3406a",
+};
+type ToggleName = "apps" | "forceDark" | "tintContent";
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const dark = matchMedia("(prefers-color-scheme: dark)");
+let settings: Settings = DEFAULTS;
+
+/** The open tab, if it belongs to an app this extension themes. */
+const openTab = chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
+  // The URL is readable because opening the popup grants activeTab.
+  const app = tab?.url ? appForUrl(tab.url) : null;
+  return { id: tab?.id, app };
+});
+
+let applying = false;
+/** How long the controls may stay locked if the page never answers. */
+const LOCK_MS = 3000;
+
+/** Saves a change and locks the controls until the open page shows it. */
+async function update(change: Partial<Settings>) {
+  if (applying) return;
+  const focused = document.activeElement as HTMLElement | null;
+  applying = true;
+  settings = { ...settings, ...change };
+  render();
+  try {
+    await chrome.storage.sync.set(change);
+    const { id, app } = await openTab;
+    if (id !== undefined && app) {
+      await Promise.race([
+        chrome.tabs.sendMessage(id, { type: "apply" }, { frameId: 0 }),
+        new Promise((resolve) => setTimeout(resolve, LOCK_MS)),
+      ]);
+    }
+  } catch {
+    // The page can't answer, for example because it loaded before the extension,
+    // or saving failed. Either way, show what is stored.
+    settings = await loadSettings();
+  } finally {
+    applying = false;
+    render();
+    focused?.focus(); // A control loses focus when it is disabled.
+  }
+}
+
+function render() {
+  const map = buildColorMap(buildPalettes(settings));
+  const set = (name: string, light: number, darkValue: number) =>
+    document.documentElement.style.setProperty(
+      `--${name}`,
+      `#${map.get(dark.matches ? darkValue : light)!.toString(16).padStart(6, "0")}`,
+    );
+  set("surface", 0xf8fafd, 0x131314);
+  set("surface-container", 0xe9eef6, 0x282a2c);
+  set("on-surface", 0x1f1f1f, 0xe3e3e3);
+  set("on-surface-variant", 0x444746, 0xc4c7c5);
+  set("primary", 0x0b57d0, 0xa8c7fa);
+  set("outline", 0x747775, 0x8e918f);
+  set("secondary-container", 0xc2e7ff, 0x004a77);
+  set("on-secondary-container", 0x001d35, 0xc2e7ff);
+
+  $<HTMLInputElement>("enabled").checked = settings.enabled;
+  $<HTMLInputElement>("animations").checked = settings.animations;
+  $<HTMLInputElement>("seed").value = settings.seed;
+  for (const b of document.querySelectorAll<HTMLButtonElement>("#swatches button, #variants button")) {
+    b.ariaPressed = String(b.value === settings.seed || b.value === settings.variant);
+  }
+  for (const box of document.querySelectorAll<HTMLInputElement>("#apps input")) {
+    const app = box.value as App;
+    const name = box.name as ToggleName;
+    box.checked = !!settings[name][app];
+    box.dataset.unused = String(name !== "apps" && !settings.apps[app]);
+  }
+  for (const control of document.querySelectorAll<HTMLInputElement | HTMLButtonElement>(
+    "input, #swatches button, #variants button",
+  )) {
+    control.disabled = applying || control.dataset.unused === "true";
+  }
+  document.body.ariaBusy = String(applying);
+}
+
+for (const [name, color] of Object.entries(SWATCHES)) {
+  const b = document.createElement("button");
+  b.value = color;
+  b.title = b.ariaLabel = name;
+  b.style.setProperty("--swatch", color);
+  b.onclick = () => update({ seed: color });
+  $("swatches").append(b);
+}
+for (const [value, name] of Object.entries(VARIANTS)) {
+  const b = document.createElement("button");
+  b.value = value;
+  b.textContent = name;
+  b.onclick = () => update({ variant: value as Variant });
+  $("variants").append(b);
+}
+function hint(text: string) {
+  const p = document.createElement("p");
+  p.className = "hint";
+  p.textContent = text;
+  return p;
+}
+function toggle(text: string, name: ToggleName, app: App) {
+  const label = document.createElement("label");
+  label.className = "row";
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.name = name;
+  box.value = app;
+  box.onchange = () => update({ [name]: { ...settings[name], [app]: box.checked } });
+  label.append(text, box);
+  return label;
+}
+for (const app of APPS) {
+  const { name, lightOnly, darkWorksWell, content } = SITES[app];
+  const card = document.createElement("div");
+  card.className = "card";
+  card.role = "group";
+  card.ariaLabel = name;
+  card.dataset.app = app;
+  // The app's own switch heads the card, and its options sit below a divider.
+  const head = toggle(name, "apps", app);
+  head.classList.add("card-head");
+  const group = document.createElement("div");
+  group.className = "options";
+  card.append(head, group);
+  if (lightOnly) {
+    group.append(
+      toggle("Force dark theme", "forceDark", app),
+      hint(
+        darkWorksWell
+          ? "This app doesn't natively support dark theme."
+          : "This app doesn't natively support dark theme, and there may be styling issues if you force it.",
+      ),
+    );
+  } else {
+    group.append(hint(`To set dark theme, use ${name}'s settings page.`));
+  }
+  if (content) {
+    group.append(
+      toggle("Match content to theme", "tintContent", app),
+      hint(
+        "Blends white pages and cells into the background. This includes images, which may appear inverted in dark theme.",
+      ),
+    );
+  }
+  $("apps").append(card);
+}
+
+/** Starts with the open tab's app only; the button reveals the rest. */
+async function initSites() {
+  const { app: current } = await openTab;
+  const show = (all: boolean) => {
+    for (const group of document.querySelectorAll<HTMLElement>("[data-app]")) {
+      group.hidden = !all && group.dataset.app !== current;
+    }
+    // Next to every app at once, the explanations would only repeat themselves.
+    $("apps").classList.toggle("all", all);
+    $("unsupported").hidden = all || current !== null;
+    $("show-all").textContent = all ? "Show less" : "Show all apps";
+    $("show-all").ariaExpanded = String(all);
+  };
+  $("show-all").onclick = () => show($("show-all").ariaExpanded !== "true");
+  show(false);
+}
+initSites();
+
+$<HTMLInputElement>("enabled").onchange = (e) =>
+  update({ enabled: (e.target as HTMLInputElement).checked });
+$<HTMLInputElement>("animations").onchange = (e) =>
+  update({ animations: (e.target as HTMLInputElement).checked });
+// "change" fires once the picker closes, which stays inside sync write quotas.
+$<HTMLInputElement>("seed").onchange = (e) =>
+  update({ seed: (e.target as HTMLInputElement).value });
+dark.onchange = render;
+loadSettings().then((s) => {
+  settings = s;
+  render();
+});

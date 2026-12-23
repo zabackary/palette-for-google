@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Extension Reload Helper (dev)",
+  "version": "1.0.0",
+  "description": "Reloads unpacked extensions from disk when the local dev server asks.",
+  "minimum_chrome_version": "116",
+  "permissions": ["management", "tabs", "alarms"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["http://localhost/*"], "js": ["wake.js"], "run_at": "document_start" }
+  ]
+}

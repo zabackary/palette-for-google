@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- A wooden paint palette: a disc with a thumb notch, and four wells of paint. -->
+  <path fill="#8d6748" d="M64 6a58 58 0 0 0 0 116c8 0 13-6 13-13 0-4-2-7-4-10-2-2-3-5-3-7 0-6 5-10 10-10h13c16 0 29-13 29-29C122 27 96 6 64 6Z"/>
+  <g>
+    <circle cx="32" cy="68" r="10" fill="#a8c7fa"/>
+    <circle cx="46" cy="38" r="10" fill="#ffb4ab"/>
+    <circle cx="80" cy="36" r="10" fill="#ffd966"/>
+    <circle cx="101" cy="58" r="10" fill="#a8dab5"/>
+  </g>
+</svg>
