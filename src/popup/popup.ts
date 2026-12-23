@@ -54,7 +54,6 @@ async function update(change: Partial<Settings>) {
 
 function render() {
   paint(settings);
-  $<HTMLInputElement>("enabled").checked = settings.enabled;
   $<HTMLInputElement>("animations").checked = settings.animations;
   $<HTMLInputElement>("seed").value = settings.seed;
   markChosen(settings);
@@ -151,8 +150,6 @@ $("show-all").onclick = async () => {
 };
 initSites();
 
-$<HTMLInputElement>("enabled").onchange = (e) =>
-  update({ enabled: (e.target as HTMLInputElement).checked });
 $<HTMLInputElement>("animations").onchange = (e) =>
   update({ animations: (e.target as HTMLInputElement).checked });
 for (const { id, name, apps } of GLOBAL) {

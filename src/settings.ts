@@ -9,7 +9,6 @@ export const VARIANTS = {
 export type Variant = keyof typeof VARIANTS;
 
 export interface Settings {
-  enabled: boolean;
   seed: string;
   variant: Variant;
   /** Only read for sites with animations. */
@@ -22,7 +21,6 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
-  enabled: true,
   seed: "#6750a4",
   variant: "tonal",
   animations: false,

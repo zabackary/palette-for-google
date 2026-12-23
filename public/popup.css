@@ -1,7 +1,6 @@
 body { width: 288px; padding: 16px; font: 14px/20px system-ui, sans-serif; background: var(--surface); }
-header { display: flex; align-items: center; justify-content: space-between; }
-h1 { font-size: 16px; line-height: 24px; font-weight: 600; margin: 0; }
-h1 img { display: none; }
+h1 { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 24px; font-weight: 600; margin: 0; }
+h1 img { width: 28px; height: 28px; }
 h2 { font-size: 12px; line-height: 16px; font-weight: 600; margin: 20px 0 8px; color: var(--on-surface-variant); }
 p { margin: 0; font-size: 12px; line-height: 16px; }
 /* Rows reach past their text, so that hover and ripple don't end right at it. */
@@ -33,8 +32,8 @@ body:not(.page) #variants [aria-pressed="true"] { border-color: transparent; }
 /* The same controls as the options page. */
 .page { width: auto; max-width: 480px; margin: 0 auto; padding: 32px 24px; }
 html:has(.page) { background: var(--surface); }
-.page h1 { display: flex; align-items: center; gap: 12px; font-size: 22px; line-height: 28px; font-weight: 500; }
-.page h1 img { display: block; width: 40px; height: 40px; }
+.page h1 { gap: 12px; font-size: 22px; line-height: 28px; font-weight: 500; }
+.page h1 img { width: 40px; height: 40px; }
 .page #variants { font-size: 13px; }
 #all-apps p + .row { margin-top: 8px; }
 @media (min-width: 800px) {

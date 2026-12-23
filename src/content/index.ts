@@ -112,7 +112,7 @@ function start(app: App, host: Host) {
 
   const render = () => {
     if (!settings) return;
-    const on = settings.enabled && settings.apps[app];
+    const on = settings.apps[app];
     const wantsDark = isTop ? lightOnly && !!settings.forceDark[app] : hostDark;
     inverted = on && nativelyLight && wantsDark;
     const root = document.documentElement;
@@ -177,8 +177,8 @@ function start(app: App, host: Host) {
   };
 
   /** Everything in the settings that changes how this page looks at rest. */
-  const look = ({ enabled, apps, seed, variant, forceDark, tintContent }: Settings) =>
-    enabled && apps[app] ? JSON.stringify([seed, variant, !!forceDark[app], !!tintContent[app]]) : "off";
+  const look = ({ apps, seed, variant, forceDark, tintContent }: Settings) =>
+    apps[app] ? JSON.stringify([seed, variant, !!forceDark[app], !!tintContent[app]]) : "off";
 
   /** Brings the page in line with what is stored, and resolves once it is. */
   const applyNow = async () => {
