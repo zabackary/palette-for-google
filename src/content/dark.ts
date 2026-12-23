@@ -103,7 +103,7 @@ function isScrim(rgb: number, alpha: string): boolean {
  * lightness, so it does not interfere.
  */
 export function looksDark(): boolean | null {
-  const text = medianTextLightness();
+  const text = medianAtText((element) => lightness(getComputedStyle(element).color));
   if (text !== null) return text > 0.5;
   for (const element of [document.body, document.documentElement]) {
     const background = lightness(getComputedStyle(element).backgroundColor);
@@ -112,13 +112,29 @@ export function looksDark(): boolean | null {
   return null;
 }
 
-function medianTextLightness(): number | null {
+/**
+ * Whether text sits on light surfaces. In a forced dark theme that means the page has
+ * turned dark by itself since, as the account menu does, and is now dark twice over.
+ */
+export function hasLightSurfaces(): boolean {
+  const surface = medianAtText((element) => {
+    for (let at: Element | null = element; at; at = at.parentElement) {
+      const value = lightness(getComputedStyle(at).backgroundColor);
+      if (value !== null) return value;
+    }
+    return null;
+  });
+  return surface !== null && surface > 0.5;
+}
+
+/** The median of what the elements that hold the first texts measure. */
+function medianAtText(measure: (element: Element) => number | null): number | null {
   const samples: number[] = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (samples.length < 60 && walker.nextNode()) {
     const parent = walker.currentNode.parentElement!;
     if (!walker.currentNode.nodeValue!.trim() || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(parent.tagName)) continue;
-    const value = lightness(getComputedStyle(parent).color);
+    const value = measure(parent);
     if (value !== null) samples.push(value);
   }
   if (samples.length < 3) return null;

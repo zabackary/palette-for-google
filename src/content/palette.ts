@@ -39,11 +39,18 @@ export const toneHex = (palette: TonalPalette, tone: number) =>
   `#${(palette.getHct(tone).toInt() & 0xffffff).toString(16).padStart(6, "0")}`;
 
 /** Maps every baseline literal to the same tone of the chosen palette. */
-export function buildColorMap(palettes: Palettes, table: ColorTable = colorTable()): ColorMap {
+export function buildColorMap(
+  palettes: Palettes,
+  table: ColorTable = colorTable(),
+  like: Record<string, string> = {},
+): ColorMap {
   const map: ColorMap = new Map();
   for (const [rgb, name] of table) {
     const tone = Hct.fromInt((0xff000000 | rgb) >>> 0).tone;
     map.set(rgb, palettes[name].getHct(tone).toInt() & 0xffffff);
+  }
+  for (const [hex, other] of Object.entries(like)) {
+    map.set(parseInt(hex, 16), map.get(parseInt(other, 16))!);
   }
   return map;
 }

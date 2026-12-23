@@ -8,6 +8,7 @@ import { drive } from "./drive";
 import { gemini } from "./gemini";
 import { keep } from "./keep";
 import { meet } from "./meet";
+import { search } from "./search";
 import { sheets } from "./sheets";
 import type { Site } from "./site";
 import { slides } from "./slides";
@@ -17,7 +18,7 @@ import { vids } from "./vids";
 
 const sites = {
   drive, calendar, classroom, docs, sheets, slides, vids, tasks, chat, meet, contacts, account,
-  translate, gemini, keep,
+  translate, gemini, keep, search,
 };
 /** Saved settings refer to these keys, so renaming one resets it. */
 export type App = keyof typeof sites;

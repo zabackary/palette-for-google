@@ -50,6 +50,8 @@ export interface Site {
   variables?: boolean;
   /** Hex colors used here besides the shared baseline, by the palette to take them from. */
   colors?: Partial<Record<PaletteName, string>>;
+  /** Hex colors that take the place of another one, which sets their tone. */
+  like?: Record<string, string>;
   /** Matches selectors of rules whose colors are the app's own and have to stay. */
   keeps?: RegExp;
   /** Whether this address is a side panel, which other apps put on white. */

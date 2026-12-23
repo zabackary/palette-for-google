@@ -5,7 +5,7 @@ import type { Animations, Theme } from "../sites/site";
 import { animate } from "./animations";
 import { colorTable } from "./baseline";
 import { type PageCache, addSheet, loadCache, saveCache } from "./cache";
-import { darkRecolor, darkStyles, looksDark } from "./dark";
+import { darkRecolor, darkStyles, hasLightSurfaces, looksDark } from "./dark";
 import { contentFilter, createFilters } from "./filters";
 import { ERROR_PALETTE, buildColorMap, buildPalettes, recolor } from "./palette";
 import { reveal } from "./reveal";
@@ -14,7 +14,8 @@ import { buildTokens, layer } from "./tokens";
 
 const isTop = window === window.top;
 
-const DOCS = "https://docs.google.com";
+/** Hosts with several apps, or with pages that are none. */
+const SHARED = ["https://docs.google.com", "https://www.google.com"];
 const GMAIL_CHAT_LIST = "gtn-roster-iframe-id";
 
 /** Which app's settings apply here, and which page the theme should match. */
@@ -29,19 +30,19 @@ async function locate(): Promise<{ app: App; host: Host } | null> {
     if (own === "chat" && window.name === GMAIL_CHAT_LIST) return null;
     return own && { app: own, host: "gmail" };
   }
-  const app = top === DOCS ? await askTop() : appForUrl(top);
+  const app = SHARED.includes(top) ? await askTop(top) : appForUrl(top);
   return app && { app, host: app };
 }
 
-// Docs, Sheets, Slides and Vids share an origin, which is all a frame can see of
-// its top page. The copy of this script there knows the full address.
+// A frame can only see the origin of its top page. The copy of this script there knows
+// the full address, and says nothing if that is not themed.
 const QUESTION = "palette-for-google:which-app";
 
-function askTop(): Promise<App | null> {
+function askTop(origin: string): Promise<App | null> {
   return new Promise((resolve) => {
     const { port1, port2 } = new MessageChannel();
     port1.onmessage = ({ data }) => resolve(APPS.includes(data) ? data : null);
-    window.top!.postMessage(QUESTION, DOCS, [port2]);
+    window.top!.postMessage(QUESTION, origin, [port2]);
   });
 }
 
@@ -157,7 +158,7 @@ function start(app: App, host: Host) {
     let byValue: Recolor;
     if (inverted) byValue = darkRecolor(palettes, table);
     else {
-      const map = buildColorMap(palettes, table);
+      const map = buildColorMap(palettes, table, site?.like);
       byValue = (css) => recolor(css, map);
     }
     themer.setRecolor(tokens ? layer(tokens, byValue) : byValue);
@@ -169,7 +170,7 @@ function start(app: App, host: Host) {
     if (dark === null) return;
     if (isTop) report(host, dark);
     // An inverted page that looks light was dark to begin with.
-    const light = inverted ? dark : !dark;
+    const light = inverted ? dark && (isTop || !hasLightSurfaces()) : !dark;
     if (light !== cache.light) remember({ light });
     if (light === nativelyLight) return;
     nativelyLight = light;
