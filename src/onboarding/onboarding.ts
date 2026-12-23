@@ -1,5 +1,6 @@
 import { DEFAULTS, type Settings, loadSettings } from "../settings";
 import { APPS, type App, LIGHT_ONLY, SITES, WITH_CONTENT, appForUrl, forAll } from "../sites";
+import { browserThemeColor } from "../ui/browser-theme";
 import { addRipples } from "../ui/ripple";
 import { MORE_SWATCHES, addSwatches, addVariants, dark, markChosen, paint, setLabel } from "../ui/theme";
 
@@ -96,7 +97,13 @@ onChange("animations", ({ checked }) => ({ animations: checked }));
 $("back").onclick = () => move(-1);
 $("next").onclick = () => move(1);
 dark.onchange = render;
-loadSettings().then((stored) => {
-  settings = stored;
-  render();
-});
+
+/** Starts out with the color of the browser's theme, unless there is a choice already. */
+async function start() {
+  settings = await loadSettings();
+  const chosen = "seed" in (await chrome.storage.sync.get("seed"));
+  const seed = chosen ? null : await browserThemeColor();
+  if (seed) update({ seed });
+  else render();
+}
+start();
