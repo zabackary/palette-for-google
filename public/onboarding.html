@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Set up Palette for Google</title>
+    <link rel="icon" href="icons/32.png" />
+    <link rel="stylesheet" href="onboarding.css" />
+  </head>
+  <body>
+    <main>
+      <section data-step="color">
+        <div class="demo" aria-hidden="true">
+          <div class="window themed"><i class="bar"></i><i class="side"></i><i class="sheet"></i><i class="fab"></i></div>
+        </div>
+        <h1 tabindex="-1">Welcome to Palette for Google</h1>
+        <p>Pick a color, and your Google apps will follow it. You can change all of this later from the extension's button in the toolbar.</p>
+        <div id="swatches" role="group" aria-label="Preset colors"></div>
+        <label class="row">Custom color <input id="seed" type="color" /></label>
+      </section>
+
+      <section data-step="dark" hidden>
+        <div class="demo" aria-hidden="true">
+          <div class="window light"><i class="bar"></i><i class="side"></i><i class="sheet"></i></div>
+          <div class="window dark reveal"><i class="bar"></i><i class="side"></i><i class="sheet"></i></div>
+        </div>
+        <h1 tabindex="-1">Go dark everywhere?</h1>
+        <p>Your system uses dark theme, but <span id="dark-apps"></span> only come in light. Palette can force a dark theme on them. There may be styling issues here and there.</p>
+        <label class="row switch">Force dark theme <input id="force-dark" type="checkbox" role="switch" /></label>
+      </section>
+
+      <section data-step="content" hidden>
+        <div class="demo pair" aria-hidden="true">
+          <figure><div class="window light doc"><i class="bar"></i><i class="page"><b></b><b></b><b></b></i></div><figcaption>Light</figcaption></figure>
+          <figure><div class="window dark doc"><i class="bar"></i><i class="page"><b></b><b></b><b></b></i></div><figcaption>Dark</figcaption></figure>
+        </div>
+        <h1 tabindex="-1">Match content to theme?</h1>
+        <p>This blends the white pages and cells of <span id="content-apps"></span> into the background.</p>
+        <ul>
+          <li><strong>In light theme</strong>, white takes on a faint tint of your color. It's easy to miss.</li>
+          <li><strong>In dark theme</strong>, pages turn dark and their text turns light. Images are included, so they may appear inverted.</li>
+        </ul>
+        <p>Only what you see changes, not the files themselves.</p>
+        <label class="row switch">Match content to theme <input id="tint-content" type="checkbox" role="switch" /></label>
+      </section>
+
+      <section data-step="motion" hidden>
+        <div class="demo" aria-hidden="true">
+          <div class="window themed motion"><i class="bar"></i><i class="button"></i><i class="menu"><b></b><b></b><b></b></i></div>
+        </div>
+        <h1 tabindex="-1">Add some motion?</h1>
+        <p>Older applications, like Google Docs, are missing some of the animations that newer ones have. This adds ripples to buttons and lets menus unfold.</p>
+        <label class="row switch">Add animations for legacy applications <input id="animations" type="checkbox" role="switch" /></label>
+      </section>
+
+      <section data-step="done" hidden>
+        <div class="demo" aria-hidden="true"><div class="check"></div></div>
+        <h1 tabindex="-1">You're all set</h1>
+        <p>Reload any Google tabs you already had open to see your colors. To change something, click the extension's button in the toolbar.</p>
+        <p>Palette for Google is on GitHub at <a href="https://github.com/zabackary/palette-for-google" target="_blank" rel="noopener">zabackary/palette-for-google</a>. If you like it, you can give it a star there.</p>
+        <p class="credit">Written by Claude Opus 5.6.</p>
+      </section>
+
+      <footer>
+        <button id="back" type="button">Back</button>
+        <div id="progress" role="img"></div>
+        <button id="next" type="button">Next</button>
+      </footer>
+    </main>
+    <script src="onboarding.js"></script>
+  </body>
+</html>

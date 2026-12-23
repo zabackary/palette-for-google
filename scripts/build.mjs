@@ -12,6 +12,7 @@ export async function build() {
       background: "src/background.ts",
       content: "src/content/index.ts",
       popup: "src/popup/popup.ts",
+      onboarding: "src/onboarding/onboarding.ts",
       "sheets-page": "src/page/sheets.ts",
     },
     outdir: "dist",

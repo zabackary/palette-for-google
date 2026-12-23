@@ -1,0 +1,150 @@
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  font: 16px/24px system-ui, sans-serif;
+  background: var(--surface-container); color: var(--on-surface);
+}
+main {
+  display: flex; flex-direction: column; width: 100%; max-width: 560px; min-height: 680px;
+  padding: 32px; border-radius: 28px; background: var(--surface);
+}
+section { flex: 1; animation: enter 300ms cubic-bezier(.2, 0, 0, 1); }
+@keyframes enter { from { opacity: 0; translate: 0 12px; } }
+h1 { margin: 28px 0 8px; font-size: 28px; line-height: 36px; font-weight: 500; }
+p { margin: 0 0 12px; color: var(--on-surface-variant); }
+ul { margin: 0 0 12px; padding-left: 20px; color: var(--on-surface-variant); }
+li + li { margin-top: 4px; }
+strong { font-weight: 600; color: var(--on-surface); }
+a { color: var(--primary); }
+.credit { font-size: 14px; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* Only focused to have it read out. */
+h1:focus-visible { outline: none; }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; }
+.switch { margin-top: 20px; padding: 8px 20px; min-height: 64px; border-radius: 20px; background: var(--surface-container); font-weight: 500; cursor: pointer; }
+.switch input {
+  appearance: none; flex: none; position: relative; width: 52px; height: 32px; margin: 0; cursor: pointer;
+  border: 2px solid var(--outline); border-radius: 16px; transition: background 150ms, border-color 150ms;
+}
+.switch input::before {
+  content: ""; position: absolute; inset: 6px auto auto 6px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--outline); transition: translate 200ms cubic-bezier(.2, 0, 0, 1), scale 200ms, background 150ms;
+}
+.switch input:checked { background: var(--primary); border-color: var(--primary); }
+.switch input:checked::before { background: var(--on-primary); translate: 20px 0; scale: 1.5; }
+#swatches { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 20px 0 12px; }
+#swatches button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--swatch); cursor: pointer; }
+#swatches [aria-pressed="true"] { outline: 3px solid var(--primary); outline-offset: 3px; }
+input[type="color"] { width: 52px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; }
+
+footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 24px; }
+footer button { font: inherit; font-weight: 500; height: 40px; padding: 0 24px; border: 0; border-radius: 20px; cursor: pointer; }
+#back { justify-self: start; margin-left: -24px; background: none; color: var(--primary); }
+#next { grid-column: 3; justify-self: end; background: var(--primary); color: var(--on-primary); }
+#progress { grid-column: 2; display: flex; gap: 8px; }
+#progress i { width: 8px; height: 8px; border-radius: 4px; background: var(--outline-variant); transition: width 200ms, background 200ms; }
+#progress i.current { width: 24px; background: var(--primary); }
+
+/* Pictures. Each plays "before", changes, and rests on "after" for a while. */
+.demo {
+  --cycle: 5s;
+  position: relative; display: grid; place-items: center; height: 208px; overflow: hidden;
+  border-radius: 20px; background: var(--surface-container);
+}
+.window {
+  --page: var(--surface); --part: var(--surface-container); --accent: var(--primary); --soft: var(--secondary-container); --line: var(--on-surface-variant);
+  grid-area: 1 / 1; position: relative; width: 256px; height: 160px; overflow: hidden;
+  border-radius: 12px; background: var(--part); outline: 1px solid var(--outline-variant); transition: background 300ms;
+}
+.window.light {
+  --page: #fff; --part: var(--light-surface-container); --accent: var(--light-primary);
+  --soft: var(--light-secondary-container); --line: var(--light-on-surface-variant);
+}
+.window.dark {
+  --page: var(--dark-surface); --part: var(--dark-surface-container); --accent: var(--dark-primary);
+  --soft: var(--dark-secondary-container); --line: var(--dark-on-surface-variant);
+}
+.window i, .window b { position: absolute; display: block; }
+.bar { inset: 12px auto auto 12px; width: 72px; height: 8px; border-radius: 4px; background: var(--accent); }
+.side { inset: 36px auto auto 12px; width: 48px; height: 16px; border-radius: 8px; background: var(--soft); box-shadow: 0 24px 0 -5px var(--soft), 0 44px 0 -5px var(--soft); }
+.sheet {
+  inset: 36px 12px 12px 72px; border-radius: 8px;
+  background:
+    linear-gradient(var(--line) 0 0) 16px 16px / 96px 6px, linear-gradient(var(--line) 0 0) 16px 34px / 136px 6px,
+    linear-gradient(var(--line) 0 0) 16px 52px / 112px 6px, var(--page);
+  background-repeat: no-repeat;
+}
+.fab { inset: auto 24px 24px auto; width: 32px; height: 32px; border-radius: 10px; background: var(--accent); }
+
+.reveal { animation: reveal var(--cycle) cubic-bezier(.4, 0, .2, 1) infinite; }
+@keyframes reveal {
+  0%, 20% { clip-path: circle(0 at 50% 0); }
+  40%, 90% { clip-path: circle(110% at 50% 0); opacity: 1; }
+  100% { clip-path: circle(110% at 50% 0); opacity: 0; }
+}
+
+.pair { grid-auto-flow: column; justify-content: center; gap: 24px; }
+figure { margin: 0; text-align: center; }
+figcaption { margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--on-surface-variant); }
+.doc { width: 208px; height: 144px; }
+.doc .page { inset: 32px 40px 0; background: #fff; animation: page var(--cycle) ease-in-out infinite; }
+.doc b { left: 16px; height: 6px; background: #1f1f1f; animation: text var(--cycle) ease-in-out infinite; }
+.doc b:nth-child(1) { top: 20px; width: 56px; }
+.doc b:nth-child(2) { top: 38px; width: 96px; }
+.doc b:nth-child(3) { top: 56px; width: 80px; }
+.doc.light { --matched: var(--light-surface); --matched-text: var(--light-on-surface); }
+.doc.dark { --matched: var(--dark-surface); --matched-text: var(--dark-on-surface); }
+@keyframes page { 0%, 25%, 100% { background: #fff; } 40%, 85% { background: var(--matched); } }
+@keyframes text { 0%, 25%, 100% { background: #1f1f1f; } 40%, 85% { background: var(--matched-text); } }
+
+.motion { --cycle: 4s; background: var(--page); }
+.button { inset: 36px auto auto 12px; width: 72px; height: 28px; border-radius: 14px; overflow: hidden; background: var(--soft); }
+.button::after {
+  content: ""; position: absolute; inset: -30px 0 auto; margin: auto; width: 88px; height: 88px; border-radius: 50%;
+  background: var(--accent); opacity: 0; animation: ripple var(--cycle) ease-out infinite;
+}
+@keyframes ripple {
+  0%, 20% { scale: 0; opacity: .35; }
+  32% { scale: 1; opacity: .25; }
+  40%, 100% { scale: 1; opacity: 0; }
+}
+.menu {
+  inset: 70px auto auto 12px; width: 120px; height: 78px; border-radius: 8px; overflow: hidden;
+  background: var(--part); animation: unfold var(--cycle) cubic-bezier(.2, 0, 0, 1) infinite;
+}
+.menu b { left: 12px; height: 6px; background: var(--line); animation: item var(--cycle) linear infinite; }
+.menu b:nth-child(1) { top: 16px; width: 72px; }
+.menu b:nth-child(2) { top: 36px; width: 88px; animation-name: item-2; }
+.menu b:nth-child(3) { top: 56px; width: 56px; animation-name: item-3; }
+@keyframes unfold {
+  0%, 27% { height: 0; opacity: 0; }
+  28% { opacity: 1; }
+  42%, 86% { height: 78px; opacity: 1; }
+  90%, 100% { height: 78px; opacity: 0; }
+}
+@keyframes item { 0%, 30% { opacity: 0; } 36%, 100% { opacity: 1; } }
+@keyframes item-2 { 0%, 33% { opacity: 0; } 39%, 100% { opacity: 1; } }
+@keyframes item-3 { 0%, 36% { opacity: 0; } 42%, 100% { opacity: 1; } }
+
+.check { width: 96px; height: 96px; border-radius: 50%; background: var(--primary); animation: pop 500ms cubic-bezier(.2, 0, 0, 1); }
+.check::after {
+  content: ""; display: block; width: 24px; height: 44px; margin: 20px auto; rotate: 45deg;
+  border: solid var(--on-primary); border-width: 0 8px 8px 0;
+}
+@keyframes pop { from { scale: .4; opacity: 0; } }
+
+/* Without motion, each picture shows how things end up. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+  .doc .page { background: var(--matched); }
+  .doc b { background: var(--matched-text); }
+}
+@media (max-width: 560px) {
+  main { padding: 20px; }
+  .doc { width: 128px; }
+  .doc .page { inset-inline: 12px; }
+  .doc b { max-width: 72px; }
+}
