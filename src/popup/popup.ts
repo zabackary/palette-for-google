@@ -1,15 +1,11 @@
-import { buildColorMap, buildPalettes } from "../content/palette";
 import { DEFAULTS, type Settings, VARIANTS, type Variant, loadSettings } from "../settings";
 import { APPS, type App, SITES, appForUrl } from "../sites";
+import { addSwatches, dark, paint } from "../ui/theme";
 
-/** In hue order. */
-const SWATCHES: Record<string, string> = {
-  Red: "#b3261e", Orange: "#a35200", Green: "#386a20", Teal: "#006a6a",
-  Blue: "#0061a4", Purple: "#6750a4", Pink: "#b3406a",
-};
 type ToggleName = "apps" | "forceDark" | "tintContent";
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const dark = matchMedia("(prefers-color-scheme: dark)");
+/** The options page is this popup in a tab of its own, so it has no app to start with. */
+const isOptions = document.body.classList.contains("page");
 let settings: Settings = DEFAULTS;
 
 /** The open tab, if it belongs to an app this extension themes. */
@@ -51,21 +47,7 @@ async function update(change: Partial<Settings>) {
 }
 
 function render() {
-  const map = buildColorMap(buildPalettes(settings));
-  const set = (name: string, light: number, darkValue: number) =>
-    document.documentElement.style.setProperty(
-      `--${name}`,
-      `#${map.get(dark.matches ? darkValue : light)!.toString(16).padStart(6, "0")}`,
-    );
-  set("surface", 0xf8fafd, 0x131314);
-  set("surface-container", 0xe9eef6, 0x282a2c);
-  set("on-surface", 0x1f1f1f, 0xe3e3e3);
-  set("on-surface-variant", 0x444746, 0xc4c7c5);
-  set("primary", 0x0b57d0, 0xa8c7fa);
-  set("outline", 0x747775, 0x8e918f);
-  set("secondary-container", 0xc2e7ff, 0x004a77);
-  set("on-secondary-container", 0x001d35, 0xc2e7ff);
-
+  paint(settings);
   $<HTMLInputElement>("enabled").checked = settings.enabled;
   $<HTMLInputElement>("animations").checked = settings.animations;
   $<HTMLInputElement>("seed").value = settings.seed;
@@ -86,14 +68,7 @@ function render() {
   document.body.ariaBusy = String(applying);
 }
 
-for (const [name, color] of Object.entries(SWATCHES)) {
-  const b = document.createElement("button");
-  b.value = color;
-  b.title = b.ariaLabel = name;
-  b.style.setProperty("--swatch", color);
-  b.onclick = () => update({ seed: color });
-  $("swatches").append(b);
-}
+addSwatches($("swatches"), (seed) => update({ seed }));
 for (const [value, name] of Object.entries(VARIANTS)) {
   const b = document.createElement("button");
   b.value = value;
@@ -168,7 +143,8 @@ async function initSites() {
     $("show-all").ariaExpanded = String(all);
   };
   $("show-all").onclick = () => show($("show-all").ariaExpanded !== "true");
-  show(false);
+  show(isOptions);
+  $("show-all").hidden = isOptions;
 }
 initSites();
 
@@ -184,3 +160,11 @@ loadSettings().then((s) => {
   settings = s;
   render();
 });
+if (isOptions) {
+  // Unlike the popup, this stays open while things change elsewhere.
+  chrome.storage.onChanged.addListener(async (_changes, area) => {
+    if (area !== "sync" || applying) return;
+    settings = await loadSettings();
+    render();
+  });
+}

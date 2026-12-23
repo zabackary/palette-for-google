@@ -1,4 +1,4 @@
-import { cp, mkdir } from "node:fs/promises";
+import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
 
@@ -21,6 +21,9 @@ export async function build() {
     logLevel: "warning",
   });
   await cp(`${root}/public`, `${root}/dist`, { recursive: true });
+  // The options page is the popup with room to spread out.
+  const popup = await readFile(`${root}/public/popup.html`, "utf8");
+  await writeFile(`${root}/dist/options.html`, popup.replace("<body>", '<body class="page">'));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

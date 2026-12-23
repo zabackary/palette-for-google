@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Palette for Google",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "description": "Themes Google web apps with a Material 3 color palette of your choice.",
   "minimum_chrome_version": "111",
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
@@ -9,6 +9,7 @@
   "host_permissions": ["https://www.gstatic.com/*"],
   "background": { "service_worker": "background.js" },
   "action": { "default_popup": "popup.html", "default_title": "Palette for Google" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
   "content_scripts": [
     {
       "matches": ["https://*.google.com/*"],
