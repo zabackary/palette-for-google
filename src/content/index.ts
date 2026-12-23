@@ -15,6 +15,7 @@ import { buildTokens, layer } from "./tokens";
 const isTop = window === window.top;
 
 const DOCS = "https://docs.google.com";
+const GMAIL_CHAT_LIST = "gtn-roster-iframe-id";
 
 /** Which app's settings apply here, and which page the theme should match. */
 async function locate(): Promise<{ app: App; host: Host } | null> {
@@ -23,7 +24,11 @@ async function locate(): Promise<{ app: App; host: Host } | null> {
   const top = location.ancestorOrigins[location.ancestorOrigins.length - 1];
   if (!top?.startsWith("https://")) return null;
   // Gmail itself is not themed, so only the apps it embeds are.
-  if (top === "https://mail.google.com") return own && { app: own, host: "gmail" };
+  if (top === "https://mail.google.com") {
+    // The list of chats is see-through and picks its colors to suit Gmail's background.
+    if (own === "chat" && window.name === GMAIL_CHAT_LIST) return null;
+    return own && { app: own, host: "gmail" };
+  }
   const app = top === DOCS ? await askTop() : appForUrl(top);
   return app && { app, host: app };
 }
