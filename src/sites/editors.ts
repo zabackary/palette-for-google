@@ -8,11 +8,29 @@ export const isEditor = (path: string) => (url: URL) =>
 /** The color of links. */
 export const editorColors = { primary: "1155cc" };
 
+// Product logos among the icons, which keep their colors. Many plain icons have similar
+// names, such as "docs-icon-drive-2026-18x18", so this only names the colorful ones.
+const LOGOS = [
+  '[class*="-type-"]:not([class*="monochrome"], [class*="image-type"])',
+  '[class*="docs-icon-logo"]:not([class*="brands"])',
+  ...[
+    "-revised-2026", "-encrypted-2026", "icon-docs-2026", "-slides-2026", "-vids-2026", "-video-2026", "-sites-2026",
+    "-fluent-", "editors-ia-apps-script", "-data-studio", "-looker", "editors-ia-bigquery", "editors-ia-plx",
+    "-appsheet", "-spreadsheet-green", "-article-document-blue", "-drawings-red", "-nano-banana-color",
+    "-spark-gradient", "-gk-spark",
+  ].map((part) => `[class*="${part}"]`),
+  ...[
+    "document", "presentation", "punch", "spreadsheet", "form", "drawing", "site", "excel", "powerpoint", "word",
+    "script", "pdf", "drive", "drive-large", "gmail", "youtube-red", "chrome-store",
+    "docs-encrypted", "sheets-encrypted", "slides-encrypted",
+  ].map((name) => `.docs-icon-${name}`),
+].join(", ");
+
 export const editorStyles = ({ forcedDark }: Theme) =>
   forcedDark
     ? `
   /* Icon sprites: flip lightness, keep hue. Masked icons take a themed color already. */
-  .docs-icon-img:not(.docs-main-toolbars .goog-toolbar-button-checked *, #docs-align-palette .goog-toolbar-button-checked *, .docs-icon-masked-image, .chapterItemIconContainer *, :has(svg)),
+  .docs-icon-img:not(.docs-main-toolbars .goog-toolbar-button-checked *, #docs-align-palette .goog-toolbar-button-checked *, .docs-icon-masked-image, .chapterItemIconContainer *, :has(svg), ${LOGOS}),
   .app-switcher-button-icon-container[style*="googlematerialicons/add"] {
     filter: invert(1) hue-rotate(180deg);
   }
