@@ -1,4 +1,7 @@
+import { type Filter, contentFilter } from "../content/filters";
 import { type Site, onHost } from "./site";
+
+const ILLUSTRATION = "palette-contacts-illustration";
 
 export const contacts: Site = {
   name: "Contacts",
@@ -9,6 +12,8 @@ export const contacts: Site = {
     forcedDark
       ? `
   /* Illustrations on opaque white, which this turns into the surface color. */
-  img[src*="/contactsui/images/emptycontacts/"] { filter: invert(0.925) hue-rotate(180deg); }`
+  img[src*="/contactsui/images/emptycontacts/"] { filter: url(#${ILLUSTRATION}); }`
       : "",
+  // Only styles() for forced dark uses it.
+  filters: ({ palettes }): Record<string, Filter> => ({ [ILLUSTRATION]: contentFilter(palettes, true) }),
 };
