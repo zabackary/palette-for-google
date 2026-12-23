@@ -1,8 +1,29 @@
+import { toneHex } from "../content/palette";
 import { editorAnimations, editorColors, editorStyles, isEditor } from "./editors";
-import type { Site } from "./site";
+import type { Site, Theme } from "./site";
 
 // Names in the text style menu, drawn in the document's own fonts and colors.
 const STYLE_PREVIEW = '.goog-submenu .goog-menuitem-label[style*="font-family"][style*="color: rgb"]';
+
+// Without pages, the canvas is see-through and the scrolling area behind it has the
+// document's background color, which is any color people like. A filter there would
+// reach everything inside, so this puts the same color on a layer of its own.
+const PAGELESS = ".docs-body-pageless .kix-appview-editor";
+const pageless = ({ palettes, forcedDark }: Theme) => {
+  const surface = toneHex(palettes.neutral, forcedDark ? 6 : 98);
+  return `
+  ${PAGELESS} { isolation: isolate; }
+  ${PAGELESS}::before {
+    content: "";
+    position: sticky; top: 0; left: 0; z-index: -1;
+    float: left; width: 100%; height: 100%; margin-right: -100%;
+    background-color: inherit;
+    pointer-events: none;
+  }
+  ${PAGELESS}::-webkit-scrollbar, ${PAGELESS}::-webkit-scrollbar-track { background-color: ${surface} !important; }
+  /* The rest of the interface is meant to be as white as the document. */
+  body.docs-body-pageless { --gm3-sys-color-surface: ${surface}; }`;
+};
 
 export const docs: Site = {
   name: "Docs",
@@ -11,9 +32,10 @@ export const docs: Site = {
   darkWorksWell: true,
   animations: editorAnimations,
   colors: editorColors,
-  content: `.kix-canvas-tile-content, .kix-cursor-caret, ${STYLE_PREVIEW}`,
+  content: `.kix-canvas-tile-content, .kix-cursor-caret, ${PAGELESS}::before, ${STYLE_PREVIEW}`,
   styles: (theme) => `
   ${editorStyles(theme)}
+  ${theme.tinted ? pageless(theme) : ""}
   ${
     theme.forcedDark && !theme.tinted
       ? `${STYLE_PREVIEW} {
