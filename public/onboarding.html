@@ -23,10 +23,11 @@
           We&#39;ll use this color to theme most Google web apps. You can change
           all of this later from the extension's button in the toolbar.
         </p>
-        <div id="swatches" role="group" aria-label="Preset colors"></div>
+        <div id="swatches" tabindex="-1" role="group" aria-label="Preset colors"></div>
         <button id="browser-color" class="row" type="button" hidden>Your Firefox color <i></i></button>
         <p id="no-browser-color" hidden></p>
-        <label class="row">Custom color <input id="seed" type="color" /></label>
+        <label id="custom" class="row">Custom color <input id="seed" type="color" /></label>
+        <button id="more-colors" type="button" hidden>Choose another color</button>
         <div id="variants" role="group" aria-label="Palette style"></div>
       </section>
 

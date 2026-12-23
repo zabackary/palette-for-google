@@ -23,12 +23,13 @@ section li + li { margin-top: 4px; }
 strong { font-weight: 600; color: var(--on-surface); }
 .credit { font-size: 14px; }
 .toolbar-icon { width: 20px; height: 20px; vertical-align: -4px; }
-/* Only focused to have it read out. */
-h1:focus-visible { outline: none; }
+/* Only focused to have them read out. */
+:is(h1, #swatches):focus-visible { outline: none; }
 
 .row { --reach: 12px; min-height: 48px; margin-inline: calc(-1 * var(--reach)); padding-inline: 12px; border-radius: 12px; }
 .switch { margin: 20px 0 0; padding: 8px 20px; min-height: 64px; border-radius: 20px; background: var(--surface-container); font-weight: 500; }
 #swatches { --size: 44px; --ring: 3px; display: grid; grid-template-columns: repeat(7, var(--size)); justify-content: space-between; gap: 16px 0; margin: 20px 0 8px; }
+#more-colors { display: block; min-height: 40px; margin: 4px 0 4px -16px; padding: 0 16px; border: 0; border-radius: 20px; background: none; color: var(--primary); font-weight: 500; }
 input[type="color"] { width: 52px; height: 36px; }
 #variants { margin-top: 8px; font-size: 14px; }
 /* The chosen style gets a check mark. */

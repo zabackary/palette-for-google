@@ -11,6 +11,8 @@ const sections = [...document.querySelectorAll<HTMLElement>("[data-step]")];
 let settings: Settings = DEFAULTS;
 let browserColor: string | null = null;
 let current = sections[0];
+/** Whether to offer other colors than the browser theme's, which stay out of the way at first. */
+let moreColors = false;
 
 const names = (apps: App[]) => new Intl.ListFormat("en").format(apps.map((app) => SITES[app].name));
 
@@ -29,6 +31,10 @@ function render() {
   $<HTMLInputElement>("seed").value = settings.seed;
   markChosen(settings);
   showBrowserColor(settings, browserColor);
+  // Never hides the color in use.
+  moreColors ||= !browserColor || !settings.followBrowser;
+  $("swatches").hidden = $("custom").hidden = !moreColors;
+  $("more-colors").hidden = moreColors;
   $<HTMLInputElement>("force-dark").checked = LIGHT_ONLY.some((app) => settings.forceDark[app]);
   $<HTMLInputElement>("tint-content").checked = WITH_CONTENT.some((app) => settings.tintContent[app]);
   $<HTMLInputElement>("animations").checked = settings.animations;
@@ -83,6 +89,19 @@ $("dark-apps").textContent = names(LIGHT_ONLY);
 $("content-apps").textContent = names(WITH_CONTENT);
 addSwatches($("swatches"), MORE_SWATCHES, (seed) => update(pickColor(seed)));
 $("browser-color").onclick = () => update(pickColor(null));
+$("more-colors").onclick = () => {
+  moreColors = true;
+  render();
+  const swatches = $("swatches");
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    swatches.animate(
+      { height: ["0", `${swatches.offsetHeight}px`], opacity: [0, 1], overflow: ["hidden", "hidden"] },
+      { duration: 350, easing: "cubic-bezier(.2, 0, 0, 1)" },
+    );
+  }
+  // The button is gone, so the keyboard goes on from what it showed.
+  swatches.focus();
+};
 addVariants($("variants"), (variant) => update({ variant }));
 APPS.forEach((app, i) => {
   const item = document.createElement("li");
