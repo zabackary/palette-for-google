@@ -12,19 +12,23 @@ button { font: inherit; cursor: pointer; }
 /* A label with its control at the end. */
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
 
-/* Material 3 switch. The small variant is for dense lists. */
+/* Material 3 switch: 52 by 32, with a handle of 16 when off, 24 when on and 28 when pressed.
+   Every length is a multiple of --unit, so a smaller one keeps the proportions. */
 input[role="switch"] {
-  --width: 52px; --height: 32px; --handle: 16px;
-  appearance: none; flex: none; position: relative; width: var(--width); height: var(--height); margin: 0; cursor: pointer;
-  border: 2px solid var(--outline); border-radius: var(--height); transition: background 150ms, border-color 150ms, opacity 100ms;
+  --unit: 1px;
+  appearance: none; flex: none; position: relative; margin: 0; cursor: pointer;
+  width: calc(52 * var(--unit)); height: calc(32 * var(--unit)); border-radius: calc(16 * var(--unit));
+  /* Not a border, whose width would be rounded to whole pixels. */
+  box-shadow: inset 0 0 0 calc(2 * var(--unit)) var(--outline); transition: background 150ms, box-shadow 150ms, opacity 100ms;
 }
 input[role="switch"]::before {
-  content: ""; position: absolute; inset: calc((var(--height) - var(--handle)) / 2 - 2px); width: var(--handle); height: var(--handle); border-radius: 50%;
+  content: ""; position: absolute; inset: calc(8 * var(--unit)); width: calc(16 * var(--unit)); height: calc(16 * var(--unit)); border-radius: 50%;
   background: var(--outline); transition: translate 200ms cubic-bezier(.2, 0, 0, 1), scale 200ms, background 150ms;
 }
-input[role="switch"]:checked { background: var(--primary); border-color: var(--primary); }
-input[role="switch"]:checked::before { background: var(--on-primary); translate: calc(var(--width) - var(--height)) 0; scale: 1.5; }
-.small-switches input[role="switch"] { --width: 34px; --height: 20px; --handle: 8px; }
+input[role="switch"]:checked { background: var(--primary); box-shadow: inset 0 0 0 calc(2 * var(--unit)) var(--primary); }
+input[role="switch"]:checked::before { background: var(--on-primary); translate: calc(20 * var(--unit)) 0; scale: 1.5; }
+input[role="switch"]:enabled:active::before { scale: 1.75; }
+.small-switches input[role="switch"] { --unit: .75px; }
 input[type="checkbox"]:not([role]) { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 input[type="color"] { flex: none; width: 40px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
 
