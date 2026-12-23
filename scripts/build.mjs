@@ -4,6 +4,23 @@ import * as esbuild from "esbuild";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
+/** Firefox runs background scripts in a page instead, and wants to know more about an extension. */
+function firefoxManifest({ minimum_chrome_version, background, ...manifest }) {
+  return {
+    ...manifest,
+    background: { scripts: [background.service_worker] },
+    browser_specific_settings: {
+      gecko: {
+        // Identifies the extension for good, so it must never change once published.
+        id: "palette-for-google@zabackary",
+        // The first to let content scripts read adoptedStyleSheets.
+        strict_min_version: "153.0",
+        data_collection_permissions: { required: ["none"] },
+      },
+    },
+  };
+}
+
 export async function build() {
   await mkdir(`${root}/dist`, { recursive: true });
   await esbuild.build({
@@ -25,9 +42,13 @@ export async function build() {
   // The options page is the popup with room to spread out.
   const popup = await readFile(`${root}/public/popup.html`, "utf8");
   await writeFile(`${root}/dist/options.html`, popup.replace('<body class="', '<body class="page '));
+  // Firefox gets the same files with a manifest of its own.
+  await cp(`${root}/dist`, `${root}/dist-firefox`, { recursive: true });
+  const manifest = JSON.parse(await readFile(`${root}/public/manifest.json`, "utf8"));
+  await writeFile(`${root}/dist-firefox/manifest.json`, JSON.stringify(firefoxManifest(manifest), null, 2) + "\n");
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await build();
-  console.log("Built dist/");
+  console.log("Built dist/ and dist-firefox/");
 }
