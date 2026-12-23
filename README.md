@@ -14,9 +14,9 @@ _This is an unofficial project and isn't made or endorsed by Google._
 
 You'll need Chrome 111 or later, or Firefox 153 or later. Other Chromium browsers may work, but they haven't been tested.
 
-Once I have the time, you'll be able to download it from the releases page and Chrome Web Store. For now, you'll need to build it yourself, which is pretty easy.
+Once I have the time, you'll be able to download it from the Chrome Web Store. For now, spring over [GitHub Releases](https://github.com/zabackary/palette-for-google/releases), download and unzip the zip, and load it as a development extension in your browser (see step 3).
 
-For now, use Node.js 20 or later to build it:
+If you like building from source, use Node.js 20 or later to build it:
 
 1. Clone this repo: `git clone https://github.com/zabackary/palette-for-google.git`.
 2. In its folder, run:
