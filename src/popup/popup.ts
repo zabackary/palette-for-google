@@ -1,5 +1,5 @@
 import { DEFAULTS, type Settings, VARIANTS, type Variant, loadSettings } from "../settings";
-import { APPS, type App, SITES, appForUrl } from "../sites";
+import { APPS, type App, LIGHT_ONLY, SITES, WITH_CONTENT, appForUrl, forAll } from "../sites";
 import { SWATCHES, addSwatches, dark, paint } from "../ui/theme";
 
 type ToggleName = "apps" | "forceDark" | "tintContent";
@@ -7,6 +7,11 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 /** The options page is this popup in a tab of its own, so it has no app to start with. */
 const isOptions = document.body.classList.contains("page");
 let settings: Settings = DEFAULTS;
+/** The options page's switches for every app at once. */
+const GLOBAL = [
+  { id: "force-all", name: "forceDark", apps: LIGHT_ONLY },
+  { id: "tint-all", name: "tintContent", apps: WITH_CONTENT },
+] as const;
 
 /** The open tab, if it belongs to an app this extension themes. */
 const openTab = chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
@@ -53,6 +58,12 @@ function render() {
   $<HTMLInputElement>("seed").value = settings.seed;
   for (const b of document.querySelectorAll<HTMLButtonElement>("#swatches button, #variants button")) {
     b.ariaPressed = String(b.value === settings.seed || b.value === settings.variant);
+  }
+  for (const { id, name, apps } of GLOBAL) {
+    const on = apps.filter((app) => settings[name][app]).length;
+    const box = $<HTMLInputElement>(id);
+    box.checked = on === apps.length;
+    box.indeterminate = on > 0 && on < apps.length;
   }
   for (const box of document.querySelectorAll<HTMLInputElement>("#apps input")) {
     const app = box.value as App;
@@ -152,6 +163,10 @@ $<HTMLInputElement>("enabled").onchange = (e) =>
   update({ enabled: (e.target as HTMLInputElement).checked });
 $<HTMLInputElement>("animations").onchange = (e) =>
   update({ animations: (e.target as HTMLInputElement).checked });
+for (const { id, name, apps } of GLOBAL) {
+  const box = $<HTMLInputElement>(id);
+  box.onchange = () => update({ [name]: forAll(apps, box.checked) });
+}
 // "change" fires once the picker closes, which stays inside sync write quotas.
 $<HTMLInputElement>("seed").onchange = (e) =>
   update({ seed: (e.target as HTMLInputElement).value });
@@ -163,6 +178,7 @@ loadSettings().then((s) => {
 if (isOptions) {
   // Beside the apps there is room to keep everything else together.
   $("controls").append($("motion"));
+  $("all-apps").hidden = false;
   // Unlike the popup, this stays open while things change elsewhere.
   chrome.storage.onChanged.addListener(async (_changes, area) => {
     if (area !== "sync" || applying) return;

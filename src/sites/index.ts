@@ -23,6 +23,11 @@ const sites = {
 export type App = keyof typeof sites;
 export const SITES: Record<App, Site> = sites;
 export const APPS = Object.keys(sites) as App[];
+/** The apps that forcing a dark theme and matching content apply to. */
+export const LIGHT_ONLY = APPS.filter((app) => SITES[app].lightOnly);
+export const WITH_CONTENT = APPS.filter((app) => SITES[app].content);
+export const forAll = (apps: App[], on: boolean): Partial<Record<App, boolean>> =>
+  Object.fromEntries(apps.map((app) => [app, on]));
 
 export function appForUrl(href: string): App | null {
   const url = new URL(href);

@@ -1,5 +1,5 @@
 import { DEFAULTS, type Settings, loadSettings } from "../settings";
-import { APPS, type App, SITES } from "../sites";
+import { APPS, type App, LIGHT_ONLY, SITES, WITH_CONTENT, forAll } from "../sites";
 import { addRipples } from "../ui/ripple";
 import { MORE_SWATCHES, addSwatches, dark, paint } from "../ui/theme";
 
@@ -8,10 +8,7 @@ const sections = [...document.querySelectorAll<HTMLElement>("[data-step]")];
 let settings: Settings = DEFAULTS;
 let current = sections[0];
 
-const LIGHT_ONLY = APPS.filter((app) => SITES[app].lightOnly);
-const WITH_CONTENT = APPS.filter((app) => SITES[app].content);
 const names = (apps: App[]) => new Intl.ListFormat("en").format(apps.map((app) => SITES[app].name));
-const forAll = (apps: App[], on: boolean) => Object.fromEntries(apps.map((app) => [app, on]));
 
 /** Forcing a dark theme only makes sense to someone whose system uses one. */
 const steps = () => sections.filter(({ dataset }) => dataset.step !== "dark" || dark.matches);
