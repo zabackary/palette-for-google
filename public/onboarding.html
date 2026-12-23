@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width" />
     <title>Set up Palette for Google</title>
     <link rel="icon" href="icons/32.png" />
+    <link rel="stylesheet" href="ui.css" />
     <link rel="stylesheet" href="onboarding.css" />
   </head>
   <body>
@@ -24,6 +25,7 @@
         </p>
         <div id="swatches" role="group" aria-label="Preset colors"></div>
         <label class="row">Custom color <input id="seed" type="color" /></label>
+        <div id="variants" role="group" aria-label="Palette style"></div>
       </section>
 
       <section data-step="dark" hidden>
@@ -110,8 +112,9 @@
         <p>
           To see the colors, be sure to
           <b>reload any Google tabs that are already open</b> &mdash; or we can
-          <a>do it for you</a>. To change something, click the extension's
-          button <img /> in the toolbar.
+          <button id="reload" class="link" type="button">do it for you</button
+          ><span id="reloaded" role="status"></span>. To change something, click the extension's
+          button <img class="toolbar-icon" src="icons/128.png" alt="" /> in the toolbar.
         </p>
         <p>
           Palette for Google is on GitHub at

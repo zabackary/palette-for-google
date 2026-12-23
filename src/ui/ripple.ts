@@ -3,7 +3,7 @@ export function addRipples(selector: string) {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   document.addEventListener("pointerdown", (event) => {
     const target = (event.target as Element).closest<HTMLElement>(selector);
-    if (!target || event.button || still.matches) return;
+    if (!target || target.matches(":disabled, .link, :has(:disabled)") || event.button || still.matches) return;
     const box = target.getBoundingClientRect();
     const [x, y] = [event.clientX - box.left, event.clientY - box.top];
     // Far enough to reach the corner that is farthest away.

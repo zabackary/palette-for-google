@@ -1,7 +1,7 @@
 import { DEFAULTS, type Settings, loadSettings } from "../settings";
-import { APPS, type App, LIGHT_ONLY, SITES, WITH_CONTENT, forAll } from "../sites";
+import { APPS, type App, LIGHT_ONLY, SITES, WITH_CONTENT, appForUrl, forAll } from "../sites";
 import { addRipples } from "../ui/ripple";
-import { MORE_SWATCHES, addSwatches, dark, paint } from "../ui/theme";
+import { MORE_SWATCHES, addSwatches, addVariants, dark, markChosen, paint, setLabel } from "../ui/theme";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const sections = [...document.querySelectorAll<HTMLElement>("[data-step]")];
@@ -23,9 +23,7 @@ function update(change: Partial<Settings>) {
 function render() {
   paint(settings);
   $<HTMLInputElement>("seed").value = settings.seed;
-  for (const button of document.querySelectorAll<HTMLButtonElement>("#swatches button")) {
-    button.ariaPressed = String(button.value === settings.seed);
-  }
+  markChosen(settings);
   $<HTMLInputElement>("force-dark").checked = LIGHT_ONLY.some((app) => settings.forceDark[app]);
   $<HTMLInputElement>("tint-content").checked = WITH_CONTENT.some((app) => settings.tintContent[app]);
   $<HTMLInputElement>("animations").checked = settings.animations;
@@ -36,7 +34,7 @@ function render() {
   const index = all.indexOf(current);
   for (const section of sections) section.hidden = section !== current;
   $("back").style.visibility = index ? "" : "hidden";
-  $("next").textContent = index === all.length - 1 ? "Done" : "Next";
+  setLabel($("next"), index === all.length - 1 ? "Done" : "Next");
   $("progress").ariaLabel = `Step ${index + 1} of ${all.length}`;
   // Keeps the dots there are, so that they can animate.
   const dots = $("progress");
@@ -61,16 +59,32 @@ async function move(by: number) {
   current.querySelector("h1")!.focus();
 }
 
+/** Reloads the open tabs of every app this themes, as well as Gmail, which embeds some. */
+async function reloadTabs() {
+  $<HTMLButtonElement>("reload").disabled = true;
+  const tabs = await chrome.tabs.query({ url: "https://*.google.com/*" });
+  const themed = tabs.filter(
+    // Tabs that Chrome has put to sleep load afresh anyway.
+    ({ url, discarded }) => !discarded && url && (appForUrl(url) || new URL(url).hostname === "mail.google.com"),
+  );
+  await Promise.allSettled(themed.map(({ id }) => chrome.tabs.reload(id!)));
+  const count = themed.length;
+  $("reloaded").textContent = count ? ` (reloaded ${count} ${count === 1 ? "tab" : "tabs"})` : " (none are open)";
+  $<HTMLButtonElement>("reload").disabled = false;
+}
+$("reload").onclick = reloadTabs;
+
 $("dark-apps").textContent = names(LIGHT_ONLY);
 $("content-apps").textContent = names(WITH_CONTENT);
 addSwatches($("swatches"), MORE_SWATCHES, (seed) => update({ seed }));
+addVariants($("variants"), (variant) => update({ variant }));
 APPS.forEach((app, i) => {
   const item = document.createElement("li");
   item.textContent = SITES[app].name;
   item.style.setProperty("--index", String(i + 1));
   $("supported").querySelector("ul")!.append(item);
 });
-addRipples("button, .switch");
+addRipples("button, .row");
 const onChange = (id: string, change: (input: HTMLInputElement) => Partial<Settings>) => {
   const input = $<HTMLInputElement>(id);
   input.onchange = () => update(change(input));

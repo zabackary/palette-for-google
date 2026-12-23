@@ -1,5 +1,5 @@
 import { type Palettes, buildPalettes, toneHex } from "../content/palette";
-import type { Settings } from "../settings";
+import { type Settings, VARIANTS, type Variant } from "../settings";
 
 /** Preset colors by name, in hue order. */
 type Swatches = Record<string, string>;
@@ -71,4 +71,28 @@ export function addSwatches(container: HTMLElement, swatches: Swatches, pick: (c
     button.onclick = () => pick(color);
     container.append(button);
   }
+}
+
+/** Fills a container with a button for each palette style. */
+export function addVariants(container: HTMLElement, pick: (variant: Variant) => void) {
+  for (const [value, name] of Object.entries(VARIANTS)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.value = value;
+    button.textContent = name;
+    button.onclick = () => pick(value as Variant);
+    container.append(button);
+  }
+}
+
+/** Marks the chosen color and style among those buttons. */
+export function markChosen({ seed, variant }: Settings) {
+  for (const button of document.querySelectorAll<HTMLButtonElement>("#swatches button, #variants button")) {
+    button.ariaPressed = String(button.value === seed || button.value === variant);
+  }
+}
+
+/** Changes a button's text and leaves a ripple in it alone. */
+export function setLabel(button: HTMLElement, text: string) {
+  button.firstChild!.nodeValue = text;
 }

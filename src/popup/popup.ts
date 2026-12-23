@@ -1,6 +1,7 @@
-import { DEFAULTS, type Settings, VARIANTS, type Variant, loadSettings } from "../settings";
+import { DEFAULTS, type Settings, loadSettings } from "../settings";
 import { APPS, type App, LIGHT_ONLY, SITES, WITH_CONTENT, appForUrl, forAll } from "../sites";
-import { SWATCHES, addSwatches, dark, paint } from "../ui/theme";
+import { addRipples } from "../ui/ripple";
+import { SWATCHES, addSwatches, addVariants, dark, markChosen, paint } from "../ui/theme";
 
 type ToggleName = "apps" | "forceDark" | "tintContent";
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -56,9 +57,7 @@ function render() {
   $<HTMLInputElement>("enabled").checked = settings.enabled;
   $<HTMLInputElement>("animations").checked = settings.animations;
   $<HTMLInputElement>("seed").value = settings.seed;
-  for (const b of document.querySelectorAll<HTMLButtonElement>("#swatches button, #variants button")) {
-    b.ariaPressed = String(b.value === settings.seed || b.value === settings.variant);
-  }
+  markChosen(settings);
   for (const { id, name, apps } of GLOBAL) {
     const on = apps.filter((app) => settings[name][app]).length;
     const box = $<HTMLInputElement>(id);
@@ -80,13 +79,8 @@ function render() {
 }
 
 addSwatches($("swatches"), SWATCHES, (seed) => update({ seed }));
-for (const [value, name] of Object.entries(VARIANTS)) {
-  const b = document.createElement("button");
-  b.value = value;
-  b.textContent = name;
-  b.onclick = () => update({ variant: value as Variant });
-  $("variants").append(b);
-}
+addVariants($("variants"), (variant) => update({ variant }));
+addRipples("button, .row");
 function hint(text: string) {
   const p = document.createElement("p");
   p.className = "hint";
@@ -114,6 +108,7 @@ for (const app of APPS) {
   // The app's own switch heads the card, and its options sit below a divider.
   const head = toggle(name, "apps", app);
   head.classList.add("card-head");
+  head.querySelector("input")!.setAttribute("role", "switch");
   const group = document.createElement("div");
   group.className = "options";
   card.append(head, group);
@@ -140,23 +135,20 @@ for (const app of APPS) {
   $("apps").append(card);
 }
 
-/** Starts with the open tab's app only; the button reveals the rest. */
+/** The popup is about the open tab's app, and the options page has them all. */
 async function initSites() {
-  const { app: current } = await openTab;
-  const show = (all: boolean) => {
-    for (const group of document.querySelectorAll<HTMLElement>("[data-app]")) {
-      group.hidden = !all && group.dataset.app !== current;
-    }
-    // Next to every app at once, the explanations would only repeat themselves.
-    $("apps").classList.toggle("all", all);
-    $("unsupported").hidden = all || current !== null;
-    $("show-all").textContent = all ? "Show less" : "Show all apps";
-    $("show-all").ariaExpanded = String(all);
-  };
-  $("show-all").onclick = () => show($("show-all").ariaExpanded !== "true");
-  show(isOptions);
   $("show-all").hidden = isOptions;
+  if (isOptions) return;
+  const { app: current } = await openTab;
+  for (const card of document.querySelectorAll<HTMLElement>("[data-app]")) {
+    card.hidden = card.dataset.app !== current;
+  }
+  $("unsupported").hidden = current !== null;
 }
+$("show-all").onclick = async () => {
+  await chrome.runtime.openOptionsPage();
+  window.close();
+};
 initSites();
 
 $<HTMLInputElement>("enabled").onchange = (e) =>

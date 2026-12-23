@@ -1,47 +1,41 @@
-:root { color-scheme: light dark; }
-body {
-  width: 288px; margin: 0; padding: 16px; box-sizing: border-box;
-  font: 14px/20px system-ui, sans-serif;
-  background: var(--surface); color: var(--on-surface);
-}
-header, .row { display: flex; align-items: center; justify-content: space-between; }
+body { width: 288px; padding: 16px; font: 14px/20px system-ui, sans-serif; background: var(--surface); }
+header { display: flex; align-items: center; justify-content: space-between; }
 h1 { font-size: 16px; line-height: 24px; font-weight: 600; margin: 0; }
+h1 img { display: none; }
 h2 { font-size: 12px; line-height: 16px; font-weight: 600; margin: 20px 0 8px; color: var(--on-surface-variant); }
-.row { min-height: 36px; }
-#swatches { display: flex; justify-content: space-between; margin-bottom: 4px; }
-#swatches button { width: 28px; height: 28px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: var(--swatch); }
-#swatches [aria-pressed="true"] { outline: 2px solid var(--primary); outline-offset: 2px; }
-#variants { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-#variants button {
-  font: inherit; padding: 6px; border-radius: 8px; cursor: pointer;
-  border: 1px solid var(--outline); background: none; color: inherit;
-}
-#variants [aria-pressed="true"] { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; }
-input[type="checkbox"] { flex: none; margin-left: 12px; width: 18px; height: 18px; accent-color: var(--primary); }
-input[type="color"] { width: 40px; height: 28px; padding: 0; border: 0; background: none; }
-:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-[hidden] { display: none !important; }
-#show-all { font: inherit; font-weight: 600; color: var(--primary); background: none; border: 0; padding: 8px 0; cursor: pointer; }
-p { margin: 0; font-size: 12px; line-height: 16px; color: var(--on-surface-variant); }
+p { margin: 0; font-size: 12px; line-height: 16px; }
+/* Rows reach past their text, so that hover and ripple don't end right at it. */
+.row { min-height: 36px; margin-inline: -8px; padding: 4px 8px; border-radius: 8px; }
+#swatches { --size: 28px; display: flex; justify-content: space-between; margin-bottom: 4px; }
+#show-all { margin: 4px -12px 0; padding: 8px 12px; border: 0; border-radius: 18px; background: none; color: var(--primary); font-weight: 600; }
+/* Four segments don't fit the popup, so there they are separate buttons. */
+body:not(.page) #variants { grid-template-columns: 1fr 1fr; gap: 8px; border: 0; border-radius: 0; overflow: visible; }
+body:not(.page) #variants button { min-height: 32px; border: 1px solid var(--outline); border-radius: 8px; }
+body:not(.page) #variants [aria-pressed="true"] { border-color: transparent; }
+
 .card { border-radius: 12px; background: var(--surface-container); overflow: hidden; }
 .card + .card { margin-top: 8px; }
-.card-head { font-weight: 600; padding: 4px 12px; }
-.options { padding: 4px 12px 12px; border-top: 1px solid var(--surface); }
+.card .row { margin-inline: 0; padding: 4px 12px; border-radius: 0; }
+.card-head { font-weight: 600; }
+.options { padding: 4px 0 12px; border-top: 1px solid var(--surface); }
+.options .hint { padding-inline: 12px; }
 .options .hint:first-child { padding-top: 8px; }
 .options .hint + .row { margin-top: 4px; }
-/* With every app shown there are no explanations, so apps without options are a single row. */
-.all .hint { display: none; }
-.all .options { padding-bottom: 4px; }
-.all .options:not(:has(.row)) { display: none; }
+/* The options page explains things once for all apps, so apps without options are a single row. */
+.page .hint { display: none; }
+.page .options { padding-bottom: 4px; }
+.page .options:not(:has(.row)) { display: none; }
+
 /* Most changes show at once, so only a longer wait dims the controls. */
-input, #swatches button, #variants button { transition: opacity 100ms; }
+#variants button, input:not([role]) { transition: opacity 100ms; }
 [aria-busy="true"] :is(input, #swatches button, #variants button) { opacity: .5; transition-delay: 150ms; }
-h1 img { display: none; }
+
 /* The same controls as the options page. */
 .page { width: auto; max-width: 480px; margin: 0 auto; padding: 32px 24px; }
 html:has(.page) { background: var(--surface); }
 .page h1 { display: flex; align-items: center; gap: 12px; font-size: 22px; line-height: 28px; font-weight: 500; }
 .page h1 img { display: block; width: 40px; height: 40px; }
+.page #variants { font-size: 13px; }
 #all-apps p + .row { margin-top: 8px; }
 @media (min-width: 800px) {
   .page { display: grid; grid-template-columns: 320px 1fr; gap: 40px; align-items: start; max-width: 1120px; padding: 40px; }
