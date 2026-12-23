@@ -43,7 +43,11 @@ export async function build() {
   const popup = await readFile(`${root}/public/popup.html`, "utf8");
   await writeFile(`${root}/dist/options.html`, popup.replace('<body class="', '<body class="page '));
   // Firefox gets the same files with a manifest of its own.
-  await cp(`${root}/dist`, `${root}/dist-firefox`, { recursive: true });
+  await cp(`${root}/dist`, `${root}/dist-firefox`, {
+    recursive: true,
+    // Firefox refuses Chrome's, so it must not be there even for a moment.
+    filter: (source) => !source.endsWith("manifest.json"),
+  });
   const manifest = JSON.parse(await readFile(`${root}/public/manifest.json`, "utf8"));
   await writeFile(`${root}/dist-firefox/manifest.json`, JSON.stringify(firefoxManifest(manifest), null, 2) + "\n");
 }
