@@ -78,7 +78,7 @@ export function darkRecolor(palettes: Palettes, table: ColorTable): (css: string
         } else if (keyword) rgb = keyword.toLowerCase() === "white" ? 0xffffff : 0;
         else rgb = (+r << 16) | (+g << 8) | +b;
 
-        if (/background/.test(property) && isScrim(rgb, suffix)) return match;
+        if (/background|scrim/.test(property) && isScrim(rgb, suffix)) return match;
         // White text sits on filled buttons, which turn pale in dark theme.
         const to = rgb === 0xffffff && foreground ? onPrimary : convert(rgb, foreground);
         if (to === null) return match;
