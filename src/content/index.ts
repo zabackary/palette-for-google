@@ -1,4 +1,4 @@
-import { type Host, type Settings, loadHostDark, loadSettings, saveHostDark } from "../settings";
+import { BROWSER_COLOR, type Host, type Settings, loadHostDark, loadSettings, saveHostDark } from "../settings";
 import { APPS, type App, SITES, appForUrl } from "../sites";
 import { barAnimations, barFrameAnimations, isBarFrame } from "../sites/bar";
 import type { Animations, Theme } from "../sites/site";
@@ -212,7 +212,7 @@ function start(app: App, host: Host) {
   apply();
   chrome.storage.onChanged.addListener((changes, area) => {
     // Frames wait until the page around them has been captured for its transition.
-    if (area === "sync") isTop ? apply() : setTimeout(apply, 60);
+    if (area === "sync" || BROWSER_COLOR in changes) isTop ? apply() : setTimeout(apply, 60);
     else if (!isTop && `hostDark.${host}` in changes) apply();
   });
   if (isTop) {

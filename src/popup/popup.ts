@@ -1,13 +1,17 @@
-import { DEFAULTS, type Settings, loadSettings } from "../settings";
+import { updateBrowserColor } from "../browser-theme";
+import { BROWSER_COLOR, DEFAULTS, type Settings, loadBrowserColor, loadSettings } from "../settings";
 import { APPS, type App, LIGHT_ONLY, SITES, WITH_CONTENT, appForUrl, forAll } from "../sites";
 import { addRipples } from "../ui/ripple";
-import { SWATCHES, addSwatches, addVariants, dark, markChosen, paint } from "../ui/theme";
+import {
+  SWATCHES, addSwatches, addVariants, dark, markChosen, paint, pickColor, showBrowserColor, withColor,
+} from "../ui/theme";
 
 type ToggleName = "apps" | "forceDark" | "tintContent";
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 /** The options page is this popup in a tab of its own, so it has no app to start with. */
 const isOptions = document.body.classList.contains("page");
 let settings: Settings = DEFAULTS;
+let browserColor: string | null = null;
 /** The options page's switches for every app at once. */
 const GLOBAL = [
   { id: "force-all", name: "forceDark", apps: LIGHT_ONLY },
@@ -30,7 +34,7 @@ async function update(change: Partial<Settings>) {
   if (applying) return;
   const focused = document.activeElement as HTMLElement | null;
   applying = true;
-  settings = { ...settings, ...change };
+  settings = withColor({ ...settings, ...change }, browserColor);
   render();
   try {
     await chrome.storage.sync.set(change);
@@ -57,6 +61,7 @@ function render() {
   $<HTMLInputElement>("animations").checked = settings.animations;
   $<HTMLInputElement>("seed").value = settings.seed;
   markChosen(settings);
+  showBrowserColor(settings, browserColor);
   for (const { id, name, apps } of GLOBAL) {
     const on = apps.filter((app) => settings[name][app]).length;
     const box = $<HTMLInputElement>(id);
@@ -70,14 +75,15 @@ function render() {
     box.dataset.unused = String(name !== "apps" && !settings.apps[app]);
   }
   for (const control of document.querySelectorAll<HTMLInputElement | HTMLButtonElement>(
-    "input, #swatches button, #variants button",
+    "input, #swatches button, #browser-color, #variants button",
   )) {
     control.disabled = applying || control.dataset.unused === "true";
   }
   document.body.ariaBusy = String(applying);
 }
 
-addSwatches($("swatches"), SWATCHES, (seed) => update({ seed }));
+addSwatches($("swatches"), SWATCHES, (seed) => update(pickColor(seed)));
+$("browser-color").onclick = () => update(pickColor(null));
 addVariants($("variants"), (variant) => update({ variant }));
 addRipples("button, .row");
 function hint(text: string) {
@@ -158,20 +164,20 @@ for (const { id, name, apps } of GLOBAL) {
 }
 // "change" fires once the picker closes, which stays inside sync write quotas.
 $<HTMLInputElement>("seed").onchange = (e) =>
-  update({ seed: (e.target as HTMLInputElement).value });
+  update(pickColor((e.target as HTMLInputElement).value));
 dark.onchange = render;
-loadSettings().then((s) => {
-  settings = s;
+async function load() {
+  browserColor = await loadBrowserColor();
+  settings = await loadSettings();
   render();
-});
+}
+updateBrowserColor().then(load);
 if (isOptions) {
   // Beside the apps there is room to keep everything else together.
   $("controls").append($("motion"));
   $("all-apps").hidden = false;
   // Unlike the popup, this stays open while things change elsewhere.
-  chrome.storage.onChanged.addListener(async (_changes, area) => {
-    if (area !== "sync" || applying) return;
-    settings = await loadSettings();
-    render();
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if ((area === "sync" || BROWSER_COLOR in changes) && !applying) load();
   });
 }

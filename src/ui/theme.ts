@@ -1,5 +1,6 @@
 import { type Palettes, buildPalettes, toneHex } from "../content/palette";
-import { type Settings, VARIANTS, type Variant } from "../settings";
+import { HAS_THEME } from "../browser-theme";
+import { DEFAULTS, type Settings, VARIANTS, type Variant } from "../settings";
 
 /** Preset colors by name, in hue order. */
 type Swatches = Record<string, string>;
@@ -86,11 +87,34 @@ export function addVariants(container: HTMLElement, pick: (variant: Variant) => 
 }
 
 /** Marks the chosen color and style among those buttons. */
-export function markChosen({ seed, variant }: Settings) {
+export function markChosen({ seed, variant, followBrowser }: Settings) {
   for (const button of document.querySelectorAll<HTMLButtonElement>("#swatches button, #variants button")) {
-    button.ariaPressed = String(button.value === seed || button.value === variant);
+    button.ariaPressed = String((button.value === seed && !followBrowser) || button.value === variant);
   }
 }
+
+/** Shows the choice of the browser theme's color, where there is such a thing. */
+export function showBrowserColor({ followBrowser }: Settings, color: string | null) {
+  if (!HAS_THEME) return;
+  const button = document.querySelector<HTMLButtonElement>("#browser-color")!;
+  const hint = document.querySelector<HTMLElement>("#no-browser-color")!;
+  button.hidden = false;
+  button.disabled = !color;
+  button.dataset.unused = String(!color);
+  button.ariaPressed = String(followBrowser);
+  button.style.setProperty("--swatch", color ?? "transparent");
+  hint.hidden = !!color;
+  hint.textContent = followBrowser
+    ? "Your Firefox theme doesn't have a color, so this uses the default one."
+    : "Your Firefox theme doesn't have a color.";
+}
+
+/** Settings for picking a color, or with null, for following the browser's. */
+export const pickColor = (seed: string | null): Partial<Settings> =>
+  seed ? { seed, followBrowser: false } : { followBrowser: true };
+/** The same with the color that following results in, which is not saved with them. */
+export const withColor = (settings: Settings, browserColor: string | null): Settings =>
+  settings.followBrowser ? { ...settings, seed: browserColor ?? DEFAULTS.seed } : settings;
 
 /** Changes a button's text and leaves a ripple in it alone. */
 export function setLabel(button: HTMLElement, text: string) {

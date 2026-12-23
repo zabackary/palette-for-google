@@ -13,12 +13,16 @@ const STYLES = `
   [${MARK}]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 `;
 
+// Firefox can do this too, but it does not look right there.
+const IN_FIREFOX = chrome.runtime.getURL("").startsWith("moz-extension:");
+
 let current: ViewTransition | undefined;
 
 /** Resolves once the page has changed, which is when the circle starts to grow. */
 export async function reveal(change: () => void): Promise<void> {
   const root = document.documentElement;
   if (
+    IN_FIREFOX ||
     !document.startViewTransition ||
     document.visibilityState !== "visible" ||
     matchMedia("(prefers-reduced-motion: reduce)").matches

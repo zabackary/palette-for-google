@@ -7,6 +7,9 @@ main {
   display: flex; flex-direction: column; min-height: 744px;
   padding: 24px 32px 32px; border-radius: 28px; background: var(--surface);
 }
+/* The color step has one row more, and maybe a line about it. */
+body:has(#browser-color:not([hidden])) main { min-height: 792px; }
+body:has(#no-browser-color:not([hidden])) main { min-height: 816px; }
 header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-weight: 500; }
 header img { width: 36px; height: 36px; }
 /* Steps come in from the side they are on. */
@@ -23,7 +26,7 @@ strong { font-weight: 600; color: var(--on-surface); }
 /* Only focused to have it read out. */
 h1:focus-visible { outline: none; }
 
-.row { min-height: 48px; margin-inline: -12px; padding-inline: 12px; border-radius: 12px; }
+.row { --reach: 12px; min-height: 48px; margin-inline: calc(-1 * var(--reach)); padding-inline: 12px; border-radius: 12px; }
 .switch { margin: 20px 0 0; padding: 8px 20px; min-height: 64px; border-radius: 20px; background: var(--surface-container); font-weight: 500; }
 #swatches { --size: 44px; --ring: 3px; display: grid; grid-template-columns: repeat(7, var(--size)); justify-content: space-between; gap: 16px 0; margin: 20px 0 8px; }
 input[type="color"] { width: 52px; height: 36px; }

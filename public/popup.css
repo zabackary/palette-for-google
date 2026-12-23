@@ -4,7 +4,7 @@ h1 img { width: 28px; height: 28px; }
 h2 { font-size: 12px; line-height: 16px; font-weight: 600; margin: 20px 0 8px; color: var(--on-surface-variant); }
 p { margin: 0; font-size: 12px; line-height: 16px; }
 /* Rows reach past their text, so that hover and ripple don't end right at it. */
-.row { min-height: 36px; margin-inline: -8px; padding: 4px 8px; border-radius: 8px; }
+.row { --reach: 8px; min-height: 36px; margin-inline: calc(-1 * var(--reach)); padding: 4px 8px; border-radius: 8px; }
 #swatches { --size: 28px; display: flex; justify-content: space-between; margin-bottom: 4px; }
 #show-all { margin: 4px -12px 0; padding: 8px 12px; border: 0; border-radius: 18px; background: none; color: var(--primary); font-weight: 600; }
 /* Four segments don't fit the popup, so there they are separate buttons. */
@@ -26,8 +26,8 @@ body:not(.page) #variants [aria-pressed="true"] { border-color: transparent; }
 .page .options:not(:has(.row)) { display: none; }
 
 /* Most changes show at once, so only a longer wait dims the controls. */
-#variants button, input:not([role]) { transition: opacity 100ms; }
-[aria-busy="true"] :is(input, #swatches button, #variants button) { opacity: .5; transition-delay: 150ms; }
+#variants button, #browser-color, input:not([role]) { transition: opacity 100ms; }
+[aria-busy="true"] :is(input, #swatches button, #browser-color, #variants button) { opacity: .5; transition-delay: 150ms; }
 
 /* The same controls as the options page. */
 .page { width: auto; max-width: 480px; margin: 0 auto; padding: 32px 24px; }

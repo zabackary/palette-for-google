@@ -1,12 +1,15 @@
-import { DEFAULTS, type Settings, loadSettings } from "../settings";
+import { updateBrowserColor } from "../browser-theme";
+import { BROWSER_COLOR, DEFAULTS, type Settings, loadBrowserColor, loadSettings } from "../settings";
 import { APPS, type App, LIGHT_ONLY, SITES, WITH_CONTENT, appForUrl, forAll } from "../sites";
-import { browserThemeColor } from "../ui/browser-theme";
 import { addRipples } from "../ui/ripple";
-import { MORE_SWATCHES, addSwatches, addVariants, dark, markChosen, paint, setLabel } from "../ui/theme";
+import {
+  MORE_SWATCHES, addSwatches, addVariants, dark, markChosen, paint, pickColor, setLabel, showBrowserColor, withColor,
+} from "../ui/theme";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const sections = [...document.querySelectorAll<HTMLElement>("[data-step]")];
 let settings: Settings = DEFAULTS;
+let browserColor: string | null = null;
 let current = sections[0];
 
 const names = (apps: App[]) => new Intl.ListFormat("en").format(apps.map((app) => SITES[app].name));
@@ -16,7 +19,7 @@ const steps = () => sections.filter(({ dataset }) => dataset.step !== "dark" || 
 
 /** Each choice is saved right away, so closing the page early loses nothing. */
 function update(change: Partial<Settings>) {
-  settings = { ...settings, ...change };
+  settings = withColor({ ...settings, ...change }, browserColor);
   render();
   chrome.storage.sync.set(change);
 }
@@ -25,6 +28,7 @@ function render() {
   paint(settings);
   $<HTMLInputElement>("seed").value = settings.seed;
   markChosen(settings);
+  showBrowserColor(settings, browserColor);
   $<HTMLInputElement>("force-dark").checked = LIGHT_ONLY.some((app) => settings.forceDark[app]);
   $<HTMLInputElement>("tint-content").checked = WITH_CONTENT.some((app) => settings.tintContent[app]);
   $<HTMLInputElement>("animations").checked = settings.animations;
@@ -77,7 +81,8 @@ $("reload").onclick = reloadTabs;
 
 $("dark-apps").textContent = names(LIGHT_ONLY);
 $("content-apps").textContent = names(WITH_CONTENT);
-addSwatches($("swatches"), MORE_SWATCHES, (seed) => update({ seed }));
+addSwatches($("swatches"), MORE_SWATCHES, (seed) => update(pickColor(seed)));
+$("browser-color").onclick = () => update(pickColor(null));
 addVariants($("variants"), (variant) => update({ variant }));
 APPS.forEach((app, i) => {
   const item = document.createElement("li");
@@ -90,7 +95,7 @@ const onChange = (id: string, change: (input: HTMLInputElement) => Partial<Setti
   const input = $<HTMLInputElement>(id);
   input.onchange = () => update(change(input));
 };
-onChange("seed", ({ value }) => ({ seed: value }));
+onChange("seed", ({ value }) => pickColor(value));
 onChange("force-dark", ({ checked }) => ({ forceDark: forAll(LIGHT_ONLY, checked) }));
 onChange("tint-content", ({ checked }) => ({ tintContent: forAll(WITH_CONTENT, checked) }));
 onChange("animations", ({ checked }) => ({ animations: checked }));
@@ -100,10 +105,16 @@ dark.onchange = render;
 
 /** Starts out with the color of the browser's theme, unless there is a choice already. */
 async function start() {
+  browserColor = await updateBrowserColor();
   settings = await loadSettings();
-  const chosen = "seed" in (await chrome.storage.sync.get("seed"));
-  const seed = chosen ? null : await browserThemeColor();
-  if (seed) update({ seed });
+  const chosen = Object.keys(await chrome.storage.sync.get(["seed", "followBrowser"])).length;
+  if (browserColor && !chosen) update(pickColor(null));
   else render();
 }
 start();
+chrome.storage.onChanged.addListener(async (changes) => {
+  if (!(BROWSER_COLOR in changes)) return;
+  browserColor = await loadBrowserColor();
+  settings = withColor(settings, browserColor);
+  render();
+});

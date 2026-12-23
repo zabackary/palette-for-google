@@ -1,3 +1,7 @@
+import { followBrowserTheme } from "./browser-theme";
+
+followBrowserTheme();
+
 // Reads the stylesheets that a content script may not: Google serves some, such
 // as Keep's, without the header that lets other origins see them.
 chrome.runtime.onMessage.addListener((message, _sender, respond) => {
