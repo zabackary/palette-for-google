@@ -6,7 +6,7 @@ Palette for Google is a browser extension that recolors Google's web apps. You p
 
 ![Calendar in light theme next to Docs in dark theme, both in the same pink palette, with the extension's popup open](docs/screenshots/overview.png)
 
-It works with Drive, Calendar, Classroom, Docs, Sheets, Slides, Vids, Tasks, Chat, Meet, Contacts, Google Account, Translate, Gemini and Keep. Tasks and Chat are also themed inside Gmail, but Gmail itself isn't.
+It works with Drive, Calendar, Classroom, Docs, Sheets, Slides, Vids, Tasks, Chat, Meet, Contacts, Google Account, Translate, Gemini, Keep and Google Search. Tasks and Chat are also themed inside Gmail, but Gmail itself isn't.
 
 This is an unofficial project and isn't made or endorsed by Google.
 
@@ -32,7 +32,7 @@ A setup page opens after the first install. Reload any Google tabs you already h
 
 Click the extension's toolbar button while you're in one of the apps to change its settings. "Show all apps" opens a page with every app on it.
 
-- Color and style: choose a preset or any custom color, then one of four palette styles (Tonal, Vibrant, Expressive or Neutral). These apply to every app.
+- Color and style: choose a preset or any custom color, then one of four palette styles (Tonal, Vibrant, Expressive or Neutral). These apply to every app. In Firefox, you can also have the color follow your Firefox theme.
 - App switches: turn the theme off for any app you'd rather leave alone.
 - Force dark theme: for Docs, Sheets, Slides, Vids, Classroom and Contacts, which don't have a dark theme of their own. Expect some styling issues, though Docs holds up well. For the other apps, use the app's own appearance setting.
 - Match content to theme: for Docs and Sheets. It blends white pages and cells into the background. In dark theme, images may look inverted. Your files don't change, only how they look on your screen.
@@ -66,6 +66,9 @@ Click the extension's toolbar button while you're in one of the apps to change i
     <td>Translate<br /><a href="docs/screenshots/translate.jpg"><img src="docs/screenshots/translate.jpg" alt="Translate in light theme" /></a></td>
     <td>Google Account<br /><a href="docs/screenshots/google-account.jpg"><img src="docs/screenshots/google-account.jpg" alt="Google Account in dark theme" /></a></td>
   </tr>
+  <tr>
+    <td>Search<br /><a href="docs/screenshots/search.jpg"><img src="docs/screenshots/search.jpg" alt="Search in light theme" /></a></td>
+  </tr>
 </table>
 
 ## Permissions and privacy
@@ -76,7 +79,7 @@ There are no analytics, and the extension has no server. Your settings are kept 
 
 ## How it works
 
-Most of these apps get their colors from CSS variables named `--gm3-sys-color-*`, so the extension redefines those. Colors written directly into the stylesheets are looked up in a table of Google's standard colors and swapped for the same tone in your palette. Keep, Gemini and Translate rely on the second method alone.
+Most of these apps get their colors from CSS variables named `--gm3-sys-color-*`, so the extension redefines those. Colors written directly into the stylesheets are looked up in a table of Google's standard colors and swapped for the same tone in your palette. Keep, Gemini, Translate and Search rely on the second method alone.
 
 Forcing a dark theme moves each color to the tone that plays the same role in a dark Material 3 scheme. The pages in Docs and cells in Sheets are drawn on a canvas, which CSS colors can't reach, so "Match content to theme" uses an SVG filter.
 
