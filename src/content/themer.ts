@@ -24,6 +24,7 @@ export class Themer {
 
   start() {
     new MutationObserver((records) => {
+      if (records.some((r) => r.removedNodes.length)) this.dropCopies();
       const relevant = records.some((r) =>
         [...r.addedNodes].some(
           (n) =>
@@ -125,7 +126,18 @@ export class Themer {
     }
   }
 
+  /** Keep switches theme by swapping sheets, so a copy must leave with its original. */
+  private dropCopies() {
+    for (const [link, copy] of this.copies) {
+      if (link.isConnected) continue;
+      copy?.style.remove();
+      this.copies.delete(link);
+    }
+  }
+
   private insertCopy(link: HTMLLinkElement, css: string) {
+    // The link may have left, or left and come back, while its sheet was fetched.
+    if (!link.isConnected || this.copies.get(link)) return;
     const style = document.createElement("style");
     style.dataset.paletteCopy = "";
     style.media = link.media;
