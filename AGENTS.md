@@ -6,7 +6,7 @@ The README covers what the extension does and where code lives. This is what isn
 
 - Before committing: `pnpm typecheck && pnpm test && pnpm build`.
 - Run Vitest with `pnpm test` or `pnpm exec vitest`. `pnpx vitest` downloads its own copy, which can't find `jsdom`.
-- Leave checks in a real browser to the user, and tell them what is worth looking at.
+- Unless explicitly permitted, leave checks in a real browser to the user, and tell them what is worth looking at.
 - Work on a branch and commit in small steps, with messages like `refactor: …`, `build: …` or `docs: …`.
 
 ## Build
