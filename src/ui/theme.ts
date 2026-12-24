@@ -1,10 +1,10 @@
 import { type Palettes, buildPalettes } from "../color/palette";
 import { toneHex } from "../color/rgb";
 import { HAS_THEME } from "../browser-theme";
-import { DEFAULTS, type Settings, VARIANTS, type Variant } from "../settings";
+import { type Settings, VARIANTS, type Variant } from "../settings";
 
 /** Preset colors by name, in hue order. */
-type Swatches = Record<string, string>;
+export type Swatches = Record<string, string>;
 export const SWATCHES: Swatches = {
   Red: "#b3261e", Orange: "#a35200", Green: "#386a20", Teal: "#006a6a",
   Blue: "#0061a4", Purple: "#6750a4", Pink: "#b3406a",
@@ -109,13 +109,6 @@ export function showBrowserColor({ followBrowser }: Settings, color: string | nu
     ? "Your Firefox theme doesn't have a color, so this uses the default one."
     : "Your Firefox theme doesn't have a color.";
 }
-
-/** Settings for picking a color, or with null, for following the browser's. */
-export const pickColor = (seed: string | null): Partial<Settings> =>
-  seed ? { seed, followBrowser: false } : { followBrowser: true };
-/** The same with the color that following results in, which is not saved with them. */
-export const withColor = (settings: Settings, browserColor: string | null): Settings =>
-  settings.followBrowser ? { ...settings, seed: browserColor ?? DEFAULTS.seed } : settings;
 
 /** Changes a button's text and leaves a ripple in it alone. */
 export function setLabel(button: HTMLElement, text: string) {
