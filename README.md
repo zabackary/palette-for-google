@@ -16,7 +16,7 @@ You'll need Chrome 111 or later, or Firefox 153 or later. Other Chromium browser
 
 Once I have the time, you'll be able to download it from the Chrome Web Store. For now, spring over [GitHub Releases](https://github.com/zabackary/palette-for-google/releases), download and unzip the zip, and load it as a development extension in your browser (see step 3).
 
-If you like building from source, use Node.js 20 or later to build it:
+If you like building from source, use Node.js 24 or later to build it:
 
 1. Clone this repo: `git clone https://github.com/zabackary/palette-for-google.git`.
 2. In its folder, run:
@@ -83,7 +83,7 @@ There are no analytics or central server, so please leave a star on GitHub if yo
 
 ## How?
 
-Google is slowly migrating their web apps to allow dynamic theming -- they just hardcode the themes. This extension redefines those CSS variables, named `--gm3-sys-color-*`, to the user's palette. To prevent patches of unthemed content, Colors written directly into the stylesheets are looked up in a table of Google's standard colors and swapped for the same tone in your palette. For this fallback approach, it is possible for the lookup to target incorrect colors. Keep, Gemini, Translate and Search rely on the second method alone.
+Google is slowly migrating their web apps to allow dynamic theming -- they just hardcode the themes. This extension redefines those CSS variables, named `--gm3-sys-color-*`, to the user's palette. To prevent patches of unthemed content, Colors written directly into the stylesheets are looked up in a table of Google's standard colors and swapped for the same tone in your palette. For this fallback approach, it is possible for the lookup to target incorrect colors. Keep, Gemini and Translate rely on the second method alone. Search mostly does too: a few of its newer components use the variables, but the majority don't.
 
 The Google Docs, Slides, Sheets, and Vids editors are slowly being migrated by Google to Wiz, Google's internal framework that implements Material Design properly. Most dialogs and sidebars are currently reimplemented this way, and those new ones use theme tokens. Because of this, Google Docs' token coverage is almost 100%. I'm a big, big fan of this migration and hope to see it complete soon!
 
@@ -96,14 +96,15 @@ Google changes its apps often, and a change on their side can leave something th
 ```sh
 pnpm run build       # build into dist/ and dist-firefox/
 pnpm run typecheck   # check types
+pnpm run test        # run the tests in test/
 pnpm run dev         # rebuild on save and reload the extension
 ```
 
-For `npm run dev` to reload Chrome, also load the `dev-helper` folder as an unpacked extension. It's a separate management extension that turns Palette off and on again after each build, then refreshes open tabs of the themed apps (except Sheets, Slides and Vids, which you have to refresh yourself). After changing `manifest.json`, click reload on `chrome://extensions`. `dev-helper` was made mostly so Claude could iterate by itself without me having to constantly reload the extention.
+For `pnpm run dev` to reload Chrome, also load the `dev-helper` folder as an unpacked extension. It's a separate management extension that turns Palette off and on again after each build, then refreshes open tabs of the themed apps (except Sheets, Slides and Vids, which you have to refresh yourself). After changing `src/manifest.json`, click reload on `chrome://extensions`. `dev-helper` was made mostly so Claude could iterate by itself without me having to constantly reload the extention.
 
 `pnpm run dev` only reloads Chrome. In Firefox, reload the extension from `about:debugging` after a build.
 
-Each app has its own file in `src/sites`, with its address, any extra colors and its CSS fixes. To add one, write a file that exports a `Site` (see `src/sites/site.ts`) and list it in `src/sites/index.ts`. The code that does the recoloring is in `src/content`. Because this is vibe coded, I'm pretty sure the app is not very well refactored, so I would recommend just asking an AI agent to implement it for you instead of touching it by hand.
+Each app has its own file in `src/sites`, with its addresses (`at`), any extra colors, its CSS fixes and any frames to leave alone (`skipsFrame`). To add one, write a file that exports a `Site` (see `src/sites/site.ts`) and list it in `src/sites/index.ts`. Pages that only embed themed apps, like Gmail, are an `Embedder` instead. The color math is in `src/color`, and the code that applies it to pages is in `src/content`. The version number comes from `package.json`. Because this is vibe coded, I'm pretty sure the app is not very well refactored, so I would recommend just asking an AI agent to implement it for you instead of touching it by hand.
 
 ## Credits
 
