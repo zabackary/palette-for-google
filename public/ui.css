@@ -54,7 +54,7 @@ input[type="color"] { flex: none; width: 40px; height: 28px; padding: 0; border:
 #variants button:focus-visible { outline-offset: -4px; border-radius: 20px; }
 #variants [aria-pressed="true"] { background: var(--secondary-container); color: var(--on-secondary-container); }
 
-/* Hover, focus and ripple, all in the color of the text. */
+/* Hover and focus, in the color of the text like the ripples of src/ripple.ts. */
 button:not(.link), .row { position: relative; overflow: hidden; }
 button:not(.link)::after, .row::after {
   content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; pointer-events: none; transition: opacity 150ms;
@@ -62,7 +62,6 @@ button:not(.link)::after, .row::after {
 :is(button:enabled, .row:has(:enabled)):hover::after { opacity: .08; }
 button:focus-visible::after { opacity: .1; }
 #swatches button:enabled:hover::after { opacity: .16; }
-.ripple { position: absolute; border-radius: 50%; background: currentColor; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }

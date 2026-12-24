@@ -1,13 +1,10 @@
+import { ripple, rippleStyles } from "../ripple";
 import type { Animations } from "../sites/site";
 
 // Material motion for interfaces that predate it. Menus move like Google Drive's.
-// Ripples and dialogs follow material-web, tooltips its predecessor.
+// Dialogs follow material-web, as do the ripples in ../ripple.ts, and tooltips its predecessor.
 
 const EMPHASIZED = "cubic-bezier(.3, 0, 0, 1)";
-const STANDARD = "cubic-bezier(.2, 0, 0, 1)";
-const PRESS_MS = 450;
-const MINIMUM_PRESS_MS = 225;
-const FADE_MS = 375;
 
 const ZOOM = "palette-zoom 120ms cubic-bezier(0, 0, .2, 1), palette-fade 30ms linear";
 
@@ -50,17 +47,7 @@ const styles = ({ menus, panels, tooltips, unpositioned, dialogs, rippleColor }:
 ${unpositioned ? `:where(${unpositioned}) { position: relative; }` : ""}
 @keyframes palette-zoom { from { scale: .8; } }
 @keyframes palette-fade { from { opacity: 0; } }
-@keyframes palette-dialog { from { opacity: 0; translate: 0 -50px; } }
-palette-ripple {
-  display: block; position: absolute; inset: 0; overflow: hidden;
-  border-radius: inherit; pointer-events: none; opacity: .12;
-  ${rippleColor ? `color: ${rippleColor};` : ""}
-}
-palette-ripple::after {
-  content: ""; position: absolute; top: 0; left: 0;
-  width: var(--size); height: var(--size); border-radius: 50%;
-  background: radial-gradient(closest-side, currentColor max(calc(100% - 70px), 65%), transparent);
-}`;
+@keyframes palette-dialog { from { opacity: 0; translate: 0 -50px; } }${rippleStyles(rippleColor)}`;
 
 /** Makes a context menu grow from the pointer, which is at one of its corners or, near a
  *  window's edge, along a side. */
@@ -82,44 +69,6 @@ function findSide(menu: HTMLElement, openButtons: string) {
   menu.style.setProperty("--palette-side", fromRight ? "right" : "left");
 }
 
-/** The color of an element's text, which can differ from its own when only parts set one. */
-function textColor(element: HTMLElement): string {
-  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) {
-    if (walker.currentNode.nodeValue!.trim()) return getComputedStyle(walker.currentNode.parentElement!).color;
-  }
-  return "";
-}
-
-function press(target: HTMLElement, { clientX, clientY }: PointerEvent) {
-  const { left, top, width, height } = target.getBoundingClientRect();
-  const longest = Math.max(width, height);
-  const size = Math.max(1, Math.floor(longest * 0.2));
-  const scale = (Math.hypot(width, height) + 10 + Math.max(0.35 * longest, 75)) / size;
-  const ripple = document.createElement("palette-ripple");
-  ripple.setAttribute("aria-hidden", "true");
-  ripple.style.setProperty("--size", `${size}px`);
-  ripple.style.color = textColor(target);
-  target.append(ripple);
-  const from = `${clientX - left - size / 2}px, ${clientY - top - size / 2}px`;
-  const to = `${(width - size) / 2}px, ${(height - size) / 2}px`;
-  ripple.animate(
-    { transform: [`translate(${from}) scale(1)`, `translate(${to}) scale(${scale})`] },
-    { pseudoElement: "::after", duration: PRESS_MS, easing: STANDARD, fill: "forwards" },
-  );
-
-  const started = performance.now();
-  const ends = ["pointerup", "pointercancel", "dragend"];
-  const release = () => {
-    for (const type of ends) removeEventListener(type, release, true);
-    const delay = Math.max(0, MINIMUM_PRESS_MS - (performance.now() - started));
-    // Not the animation's finish event, which a menu that closes would hold back.
-    ripple.animate({ opacity: 0 }, { duration: FADE_MS, delay, fill: "forwards" });
-    setTimeout(() => ripple.remove(), delay + FADE_MS);
-  };
-  for (const type of ends) addEventListener(type, release, true);
-}
-
 /** Starts the animations and returns a function that stops them. */
 export function animate(animations: Animations): () => void {
   const style = document.createElement("style");
@@ -127,14 +76,10 @@ export function animate(animations: Animations): () => void {
   style.textContent = styles(animations);
   document.documentElement.append(style);
 
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const onPress = (event: PointerEvent) => {
     asked = null;
     moves.disconnect();
-    if (reduced.matches || event.button !== 0 || !(event.target instanceof Element)) return;
-    const target = event.target.closest<HTMLElement>(animations.ripples);
-    if (!target || target.ariaDisabled === "true" || getComputedStyle(target).position === "static") return;
-    press(target, event);
+    ripple(event, animations.ripples);
   };
   /** Where a context menu was asked for, until it opens. */
   let asked: { x: number; y: number } | null = null;
