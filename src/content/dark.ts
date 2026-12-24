@@ -1,6 +1,6 @@
-import { Hct } from "@material/material-color-utilities";
-import type { ColorTable, PaletteName } from "./baseline";
-import { type Palettes, ERROR_PALETTE, replaceTriplets, toneHex } from "./palette";
+import type { ColorTable, PaletteName } from "../color/baseline";
+import { type Palettes, ERROR_PALETTE } from "../color/palette";
+import { fromHex, replaceColors, replaceTriplets, toHct, toneHex, toneOf, unpack } from "../color/rgb";
 
 // Forces a dark theme on apps that only ship a light one, by moving each color
 // to the tone that plays the same role in Material 3's dark scheme.
@@ -26,12 +26,10 @@ function follow(curve: Curve, tone: number): number {
 const ERROR = new Set(
   "410e0b 601410 8c1d18 b3261e dc362e e46962 ec928e f2b8b5 f9dedc fceeee c5221f d93025 ea4335 fce8e6"
     .split(" ")
-    .map((hex) => parseInt(hex, 16)),
+    .map(fromHex),
 );
 
 const DECLARATION = /([\w-]+)(\s*:\s*)([^;{}]+)/g;
-const COLOR =
-  /#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-z_-])|rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)\s*(?:[,/]\s*([\d.]+%?|var\([^()]*\))\s*)?\)|(?<![\w#-])(white|black)(?![\w-])/gi;
 const FOREGROUND = /^(color|fill|stroke|caret-color|-webkit-text-fill-color)$|^--.*(^|-)(on|text|label|icon|ink)(-|$)/;
 // Not "--elevation-3dp-color", which Tasks paints its raised surfaces with.
 const SHADOW = /shadow|elevation(?!.*color)|filter/;
@@ -43,24 +41,24 @@ export function darkRecolor(palettes: Palettes, table: ColorTable): (css: string
     const key = foreground ? rgb | 0x1000000 : rgb;
     let result = cache.get(key);
     if (result !== undefined) return result;
-    const [r, g, b] = [rgb >> 16, (rgb >> 8) & 255, rgb & 255];
+    const channels = unpack(rgb);
     let name: PaletteName | "error" | undefined = table.get(rgb);
     if (!name && ERROR.has(rgb)) name = "error";
-    if (!name && Math.max(r, g, b) - Math.min(r, g, b) <= 6) name = "neutral";
+    if (!name && Math.max(...channels) - Math.min(...channels) <= 6) name = "neutral";
     if (!name) result = null;
     else {
       const curve = name.startsWith("neutral") ? NEUTRAL : CHROMATIC;
-      const light = Hct.fromInt((0xff000000 | rgb) >>> 0).tone;
+      const light = toHct(rgb).tone;
       let tone = follow(curve, light);
       // Keep disabled text legible. Paler text than this sits on inverse surfaces.
       if (foreground && light < 88) tone = Math.max(tone, 45);
       const palette = name === "error" ? ERROR_PALETTE : palettes[name];
-      result = palette.getHct(tone).toInt() & 0xffffff;
+      result = toneOf(palette, tone);
     }
     cache.set(key, result);
     return result;
   };
-  const onPrimary = palettes.primary.getHct(20).toInt() & 0xffffff;
+  const onPrimary = toneOf(palettes.primary, 20);
 
   return (css) =>
     replaceTriplets(css, (rgb, token) =>
@@ -68,22 +66,13 @@ export function darkRecolor(palettes: Palettes, table: ColorTable): (css: string
     ).replace(DECLARATION, (declaration, property: string, colon: string, value: string) => {
       if (SHADOW.test(property)) return declaration;
       const foreground = FOREGROUND.test(property);
-      const themed = value.replace(COLOR, (match, hex, r, g, b, alpha, keyword) => {
-        let rgb: number;
-        let suffix = alpha ?? "";
-        if (hex) {
-          const full = hex.length === 3 ? hex.replace(/./g, "$&$&") : hex;
-          rgb = parseInt(full.slice(0, 6), 16);
-          if (full.length === 8) suffix = String(+(parseInt(full.slice(6), 16) / 255).toFixed(3));
-        } else if (keyword) rgb = keyword.toLowerCase() === "white" ? 0xffffff : 0;
-        else rgb = (+r << 16) | (+g << 8) | +b;
-
-        if (/background|scrim/.test(property) && isScrim(rgb, suffix)) return match;
+      const themed = replaceColors(value, ({ rgb, alpha }) => {
+        if (/background|scrim/.test(property) && isScrim(rgb, alpha)) return null;
         // White text sits on filled buttons, which turn pale in dark theme.
         const to = rgb === 0xffffff && foreground ? onPrimary : convert(rgb, foreground);
-        if (to === null) return match;
-        const channels = `${to >> 16}, ${(to >> 8) & 255}, ${to & 255}`;
-        return suffix ? `rgba(${channels}, ${suffix})` : `rgb(${channels})`;
+        if (to === null) return null;
+        const channels = unpack(to).join(", ");
+        return alpha ? `rgba(${channels}, ${alpha})` : `rgb(${channels})`;
       });
       return themed === value ? declaration : property + colon + themed;
     });
@@ -92,59 +81,8 @@ export function darkRecolor(palettes: Palettes, table: ColorTable): (css: string
 /** Black behind something, or a see-through near-black that is no faint hover state. */
 function isScrim(rgb: number, alpha: string): boolean {
   if (rgb === 0) return !(parseFloat(alpha) < 0.2);
-  const brightest = Math.max(rgb >> 16, (rgb >> 8) & 255, rgb & 255);
+  const brightest = Math.max(...unpack(rgb));
   return brightest < 0x30 && parseFloat(alpha) >= 0.2 && parseFloat(alpha) < 1;
-}
-
-/**
- * Whether the page looks dark right now, or null while there is too little to
- * judge by. Text comes first, because a transparent frame can be light or dark
- * without any background to show for it. The ordinary recoloring keeps
- * lightness, so it does not interfere.
- */
-export function looksDark(): boolean | null {
-  const text = medianAtText((element) => lightness(getComputedStyle(element).color));
-  if (text !== null) return text > 0.5;
-  for (const element of [document.body, document.documentElement]) {
-    const background = lightness(getComputedStyle(element).backgroundColor);
-    if (background !== null) return background < 0.5;
-  }
-  return null;
-}
-
-/**
- * Whether text sits on light surfaces. In a forced dark theme that means the page has
- * turned dark by itself since, as the account menu does, and is now dark twice over.
- */
-export function hasLightSurfaces(): boolean {
-  const surface = medianAtText((element) => {
-    for (let at: Element | null = element; at; at = at.parentElement) {
-      const value = lightness(getComputedStyle(at).backgroundColor);
-      if (value !== null) return value;
-    }
-    return null;
-  });
-  return surface !== null && surface > 0.5;
-}
-
-/** The median of what the elements that hold the first texts measure. */
-function medianAtText(measure: (element: Element) => number | null): number | null {
-  const samples: number[] = [];
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (samples.length < 60 && walker.nextNode()) {
-    const parent = walker.currentNode.parentElement!;
-    if (!walker.currentNode.nodeValue!.trim() || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(parent.tagName)) continue;
-    const value = measure(parent);
-    if (value !== null) samples.push(value);
-  }
-  if (samples.length < 3) return null;
-  return samples.sort((x, y) => x - y)[samples.length >> 1];
-}
-
-/** Null when the color is mostly transparent. */
-function lightness(color: string): number | null {
-  const [r, g, b, alpha = 1] = color.match(/[\d.]+/g)!.map(Number);
-  return alpha < 0.5 ? null : (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 }
 
 /** Dark styles that every site needs. */

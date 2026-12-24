@@ -6,11 +6,12 @@ import { contacts } from "./contacts";
 import { docs } from "./docs";
 import { drive } from "./drive";
 import { gemini } from "./gemini";
+import { gmail } from "./gmail";
 import { keep } from "./keep";
 import { meet } from "./meet";
 import { search } from "./search";
 import { sheets } from "./sheets";
-import type { Site } from "./site";
+import { type Embedder, type Site, isAt } from "./site";
 import { slides } from "./slides";
 import { tasks } from "./tasks";
 import { translate } from "./translate";
@@ -30,7 +31,24 @@ export const WITH_CONTENT = APPS.filter((app) => SITES[app].content);
 export const forAll = (apps: App[], on: boolean): Partial<Record<App, boolean>> =>
   Object.fromEntries(apps.map((app) => [app, on]));
 
+const embedders = { gmail };
+type EmbedderName = keyof typeof embedders;
+const EMBEDDERS: Record<EmbedderName, Embedder> = embedders;
+/** What can have frames in it that match its theme. */
+export type Host = App | EmbedderName;
+
 export function appForUrl(href: string): App | null {
   const url = new URL(href);
-  return APPS.find((app) => SITES[app].owns(url)) ?? null;
+  return APPS.find((app) => isAt(SITES[app].at, url)) ?? null;
+}
+
+export function embedderForUrl(href: string): EmbedderName | null {
+  const url = new URL(href);
+  return (Object.keys(embedders) as EmbedderName[]).find((name) => isAt(EMBEDDERS[name].at, url)) ?? null;
+}
+
+/** Whether an origin has several apps, or pages that are none, so that only the path can tell. */
+export function isShared(origin: string): boolean {
+  const { hostname } = new URL(origin);
+  return APPS.some((app) => SITES[app].at.some(({ host, path }) => path && host === hostname));
 }

@@ -1,5 +1,6 @@
 import { ripple, rippleStyles } from "../ripple";
 import type { Animations } from "../sites/site";
+import { ownStyle } from "./own-style";
 
 // Material motion for interfaces that predate it. Menus move like Google Drive's.
 // Dialogs follow material-web, as do the ripples in ../ripple.ts, and tooltips its predecessor.
@@ -71,9 +72,7 @@ function findSide(menu: HTMLElement, openButtons: string) {
 
 /** Starts the animations and returns a function that stops them. */
 export function animate(animations: Animations): () => void {
-  const style = document.createElement("style");
-  style.dataset.paletteCopy = "";
-  style.textContent = styles(animations);
+  const style = ownStyle(styles(animations));
   document.documentElement.append(style);
 
   const onPress = (event: PointerEvent) => {

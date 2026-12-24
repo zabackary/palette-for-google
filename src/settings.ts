@@ -1,4 +1,4 @@
-import { APPS, type App } from "./sites";
+import { APPS, type App, type Host } from "./sites";
 
 export const VARIANTS = {
   tonal: "Tonal",
@@ -46,11 +46,15 @@ export async function loadBrowserColor(): Promise<string | null> {
 }
 export const saveBrowserColor = (color: string | null) => chrome.storage.local.set({ [BROWSER_COLOR]: color });
 
-/** Whether each host app was last seen dark, which its pop-up frames copy. */
-export type Host = App | "gmail";
+const HOST_DARK = "hostDark.";
+/** Whether each host was last seen dark, which its pop-up frames copy. */
 export async function loadHostDark(host: Host): Promise<boolean> {
-  const key = `hostDark.${host}`;
+  const key = HOST_DARK + host;
   return !!(await chrome.storage.local.get(key))[key];
 }
 export const saveHostDark = (host: Host, dark: boolean) =>
-  chrome.storage.local.set({ [`hostDark.${host}`]: dark });
+  chrome.storage.local.set({ [HOST_DARK + host]: dark });
+
+/** What a change in storage can affect. */
+export const changesSettings = (changes: object, area: string) => area === "sync" || BROWSER_COLOR in changes;
+export const changesHostDark = (changes: object, host: Host) => HOST_DARK + host in changes;

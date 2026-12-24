@@ -1,7 +1,7 @@
-import { always, type Site, onHost } from "./site";
+import { type Site, always } from "./site";
 
 export const calendar: Site = {
   name: "Calendar",
-  owns: onHost("calendar.google.com"),
+  at: [{ host: "calendar.google.com" }],
   isPanel: always,
 };

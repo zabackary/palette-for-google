@@ -1,5 +1,5 @@
-import { toneHex } from "../content/palette";
-import { always, type Site, onHost } from "./site";
+import { toneHex } from "../color/rgb";
+import { type Site, always } from "./site";
 
 /**
  * Tasks paints menus and the date chip with variables of its own, whose values
@@ -20,7 +20,7 @@ const DARK_TONES: Record<string, number> = {
 
 export const tasks: Site = {
   name: "Tasks",
-  owns: onHost("tasks.google.com"),
+  at: [{ host: "tasks.google.com" }],
   isPanel: always,
   // The same surfaces and chips, in Tasks' own light and dark themes.
   colors: {

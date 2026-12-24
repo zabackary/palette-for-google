@@ -1,4 +1,5 @@
-import { type Palettes, buildPalettes, toneHex } from "../content/palette";
+import { type Palettes, buildPalettes } from "../color/palette";
+import { toneHex } from "../color/rgb";
 import { HAS_THEME } from "../browser-theme";
 import { DEFAULTS, type Settings, VARIANTS, type Variant } from "../settings";
 

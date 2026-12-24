@@ -1,4 +1,18 @@
+import { type Message, isGstatic } from "../contracts";
+import { isOwnSheet } from "./own-style";
+
 export type Recolor = (css: string) => string;
+
+/** What has been done to a stylesheet. */
+interface Themed {
+  /** The declarations that were changed, as they were before. */
+  originals: Map<CSSStyleDeclaration, string>;
+  /** What changed them. A sheet that was gone for a while can be behind. */
+  recolor: Recolor;
+  /** The rules already visited, to notice later insertRule() calls. */
+  first?: CSSRule;
+  count: number;
+}
 
 /**
  * Recolors a document's stylesheets in place. Editing the page's own rules,
@@ -6,9 +20,9 @@ export type Recolor = (css: string) => string;
  * knowledge of its class names.
  */
 export class Themer {
-  private originals = new Map<CSSStyleDeclaration, string>();
-  /** Rules already visited per sheet, to notice later insertRule() calls. */
-  private seen = new WeakMap<CSSStyleSheet, { first: CSSRule | undefined; count: number }>();
+  private attached = new Map<CSSStyleSheet, Themed>();
+  /** Sheets the page took out, which are forgotten along with it unless they come back. */
+  private detached = new WeakMap<CSSStyleSheet, Themed>();
   /** Copies of cross-origin sheets, whose rules a script may not read. */
   private copies = new Map<HTMLLinkElement, { style: HTMLStyleElement; css: string } | null>();
   private recolor: Recolor | null = null;
@@ -53,14 +67,10 @@ export class Themer {
 
   setRecolor(recolor: Recolor | null) {
     this.recolor = recolor;
-    for (const [style, css] of this.originals) {
-      style.cssText = recolor ? recolor(css) : css;
-    }
-    // Rules one theme left alone can matter to the next, so visit all again.
-    this.seen = new WeakMap();
-    if (!recolor) this.originals.clear();
     for (const copy of this.copies.values()) {
-      if (copy) copy.style.textContent = recolor ? recolor(copy.css) : "";
+      // Its original shows by itself without a theme.
+      const css = recolor && copy ? copy.css : "";
+      if (copy && copy.style.textContent !== css) copy.style.textContent = css;
     }
     this.scan();
   }
@@ -75,45 +85,69 @@ export class Themer {
   }
 
   private scan() {
-    if (!this.recolor) return;
-    for (const sheet of [...document.styleSheets, ...document.adoptedStyleSheets]) {
-      let rules: CSSRuleList;
-      try {
-        rules = sheet.cssRules;
-      } catch {
-        if (sheet.ownerNode instanceof HTMLLinkElement) this.copy(sheet.ownerNode);
-        continue;
-      }
-      if (this.isCopy(sheet)) continue;
-      const seen = this.seen.get(sheet);
-      if (seen && seen.first === rules[0] && seen.count === rules.length) continue;
-      this.seen.set(sheet, { first: rules[0], count: rules.length });
-      this.visit(rules);
+    const sheets = new Set([...document.styleSheets, ...document.adoptedStyleSheets]);
+    for (const [sheet, themed] of this.attached) {
+      if (sheets.has(sheet)) continue;
+      this.attached.delete(sheet);
+      this.detached.set(sheet, themed);
+    }
+    for (const sheet of sheets) {
+      const themed = this.attached.get(sheet) ?? this.detached.get(sheet);
+      if (this.recolor) this.theme(sheet, themed, this.recolor);
+      else if (themed) this.restore(sheet, themed);
     }
   }
 
-  private isCopy(sheet: CSSStyleSheet) {
-    return sheet.ownerNode instanceof HTMLElement && "paletteCopy" in sheet.ownerNode.dataset;
+  private restore(sheet: CSSStyleSheet, { originals }: Themed) {
+    for (const [style, css] of originals) style.cssText = css;
+    this.attached.delete(sheet);
+    this.detached.delete(sheet);
   }
 
-  private visit(rules: CSSRuleList) {
+  private theme(sheet: CSSStyleSheet, known: Themed | undefined, recolor: Recolor) {
+    let rules: CSSRuleList;
+    try {
+      rules = sheet.cssRules;
+    } catch {
+      if (sheet.ownerNode instanceof HTMLLinkElement) this.copy(sheet.ownerNode);
+      return;
+    }
+    if (isOwnSheet(sheet)) return;
+    const themed: Themed = known ?? { originals: new Map(), recolor, count: -1 };
+    this.attached.set(sheet, themed);
+    if (themed.recolor !== recolor) {
+      for (const [style, css] of themed.originals) style.cssText = recolor(css);
+      themed.recolor = recolor;
+      // Rules one theme left alone can matter to the next, so visit all again.
+      themed.count = -1;
+    }
+    if (themed.count === rules.length && themed.first === rules[0]) return;
+    themed.first = rules[0];
+    themed.count = rules.length;
+    for (const style of themed.originals.keys()) {
+      if (style.parentRule && !style.parentRule.parentStyleSheet) themed.originals.delete(style);
+    }
+    this.visit(rules, themed);
+  }
+
+  private visit(rules: CSSRuleList, themed: Themed) {
     for (const rule of rules) {
       const style = (rule as CSSStyleRule).style as CSSStyleDeclaration | undefined;
-      if (style && !this.originals.has(style) && !this.keeps?.test((rule as CSSStyleRule).selectorText)) {
+      if (style && !themed.originals.has(style) && !this.keeps?.test((rule as CSSStyleRule).selectorText)) {
         const css = style.cssText;
-        const themed = this.recolor!(css);
-        if (themed !== css) {
-          this.originals.set(style, css);
-          style.cssText = themed;
+        const recolored = themed.recolor(css);
+        if (recolored !== css) {
+          themed.originals.set(style, css);
+          style.cssText = recolored;
         }
       }
       const nested = (rule as CSSGroupingRule).cssRules;
-      if (nested?.length) this.visit(nested);
+      if (nested?.length) this.visit(nested, themed);
     }
   }
 
   private async copy(link: HTMLLinkElement) {
-    if (this.copies.has(link) || !link.href.startsWith("https://www.gstatic.com/")) return;
+    if (this.copies.has(link) || !isGstatic(link.href)) return;
     this.copies.set(link, null);
     const cached = this.cached(link.href);
     if (cached !== undefined) return this.insertCopy(link, cached);
@@ -139,11 +173,13 @@ export class Themer {
     // The link may have left, or left and come back, while its sheet was fetched.
     if (!link.isConnected || this.copies.get(link)) return;
     const style = document.createElement("style");
-    style.dataset.paletteCopy = "";
     style.media = link.media;
-    style.textContent = this.recolor?.(css) ?? "";
+    style.textContent = this.recolor ? css : "";
     link.after(style);
     this.copies.set(link, { style, css });
+    // Its rules can be read, so from here on it is like any other sheet. Not waiting for
+    // the next scan keeps the original colors from being painted.
+    this.scan();
   }
 }
 
@@ -151,7 +187,7 @@ async function fetchCss(url: string): Promise<string> {
   const response = await fetch(url, { credentials: "omit" }).catch(() => null);
   if (response?.ok) return response.text();
   // Not every sheet allows other origins, but the background script may read it.
-  const css = await chrome.runtime.sendMessage({ type: "fetch-css", url });
+  const css = await chrome.runtime.sendMessage<Message>({ type: "fetch-css", url });
   if (typeof css !== "string") throw new Error("Unreadable stylesheet");
   return css;
 }

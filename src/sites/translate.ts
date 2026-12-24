@@ -1,7 +1,7 @@
-import { type Site, onHost } from "./site";
+import type { Site } from "./site";
 
 export const translate: Site = {
   name: "Translate",
-  owns: onHost("translate.google.com"),
+  at: [{ host: "translate.google.com" }],
   variables: false,
 };

@@ -1,6 +1,6 @@
-import type { PaletteName } from "../content/baseline";
+import type { PaletteName } from "../color/baseline";
 import type { Filter } from "../content/filters";
-import type { Palettes } from "../content/palette";
+import type { Palettes } from "../color/palette";
 
 /** What a site's overrides can depend on. */
 export interface Theme {
@@ -32,11 +32,18 @@ export interface Animations {
   dialogs?: { all: string; scrims: string };
 }
 
+/** Pages by their host, and for hosts that several apps share, by their path. */
+export interface Address {
+  host: string;
+  path?: RegExp;
+}
+
 /** Everything specific to one site. To add a site, list it in index.ts. */
 export interface Site {
   /** As shown in the popup. */
   name: string;
-  owns(url: URL): boolean;
+  /** Where its pages are. */
+  at: Address[];
   /** Has no dark theme of its own, so the popup offers to force one. */
   lightOnly?: boolean;
   /** Forced dark theme works well enough here that the popup needs no warning. */
@@ -56,6 +63,8 @@ export interface Site {
   keeps?: RegExp;
   /** Whether this address is a side panel, which other apps put on white. */
   isPanel?(url: URL): boolean;
+  /** Whether to leave one of its frames alone, going by the page around it and the frame's name. */
+  skipsFrame?(frame: { host: string; name: string }): boolean;
   /** Extra CSS. Everything color literals can express is already themed. */
   styles?(theme: Theme): string;
   /** SVG filters that styles() refers to, by id. */
@@ -63,5 +72,16 @@ export interface Site {
   animations?: Animations;
 }
 
-export const onHost = (host: string) => (url: URL) => url.hostname === host;
+/**
+ * A page that is not themed itself but shows apps that are, in frames. Those keep
+ * their own settings, and match whether this page is light or dark.
+ */
+export interface Embedder {
+  name: string;
+  at: Address[];
+}
+
+export const isAt = (at: Address[], { hostname, pathname }: URL) =>
+  at.some(({ host, path }) => hostname === host && (!path || path.test(pathname)));
+
 export const always = () => true;

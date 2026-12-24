@@ -1,6 +1,7 @@
-import { Hct, type TonalPalette, argbFromHex } from "@material/material-color-utilities";
-import type { PaletteName } from "./baseline";
-import type { Palettes } from "./palette";
+import type { Hct, TonalPalette } from "@material/material-color-utilities";
+import type { PaletteName } from "../color/baseline";
+import type { Palettes } from "../color/palette";
+import { findColor, fromHex, pack, toHct, toneOf, unpack } from "../color/rgb";
 
 // Google's system color variables, --gm3-sys-color-*. Most rules read them with a
 // fallback, "var(--gm3-sys-color-surface, #fff)", and that fallback is always the
@@ -42,15 +43,12 @@ for (const entry of list.trim().split(/[|\n]/)) {
   ROLES[name] = [palette as Source, light, dark];
 }
 
-const hct = (hex: string) => Hct.fromInt(argbFromHex(`#${hex}`));
-
 // Forced dark has no dark text to put on a color that stays light, as its rules
 // were written for a light page, so there the fixed colors turn dark as well.
 const FORCED_FIXED: [RegExp, number][] = [
   [/^on-.*-fixed$/, 90], [/^on-.*-fixed-variant$/, 80], [/-fixed$/, 30], [/-fixed-dim$/, 40],
 ];
 
-const LITERAL = /#[0-9a-f]{6}(?![0-9a-f])|#[0-9a-f]{3}(?![0-9a-f])|rgb\(\s*\d+[\s,]+\d+[\s,]+\d+\s*\)|\bwhite\b/i;
 const DEFINITION =
   /(--(?:gm3-sys-color|dt)-([a-z-]+?)(-rgb)?)(\s*:\s*)([^;{}]+)/g;
 
@@ -63,12 +61,12 @@ function resembles(literal: Hct, role: Hct): boolean {
 }
 
 function parse(value: string, triplet: boolean): Hct | null {
-  const text = triplet ? value.match(/\d+\s*,\s*\d+\s*,\s*\d+/)?.[0] : value.match(LITERAL)?.[0];
-  if (!text) return null;
-  if (/^white$/i.test(text)) return Hct.fromInt(0xffffffff);
-  if (text[0] === "#") return hct(text.length === 4 ? text.slice(1).replace(/./g, "$&$&") : text.slice(1));
-  const [r, g, b] = text.match(/\d+/g)!.map(Number);
-  return Hct.fromInt(((255 << 24) | (r << 16) | (g << 8) | b) >>> 0);
+  if (!triplet) {
+    const rgb = findColor(value);
+    return rgb === null ? null : toHct(rgb);
+  }
+  const channels = value.match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+  return channels && toHct(pack([+channels[1], +channels[2], +channels[3]]));
 }
 
 type Scheme = "light" | "dark";
@@ -108,15 +106,14 @@ export function buildTokens(palettes: Palettes, error: TonalPalette, forcedDark:
   const roles = new Map(
     Object.entries(ROLES).map(([name, [source, light, dark]]) => {
       const palette = source === "error" ? error : palettes[source];
-      const [lightHct, darkHct] = [hct(light), hct(dark)];
-      const at = (tone: number) => palette.getHct(tone).toInt() & 0xffffff;
+      const [lightHct, darkHct] = [light, dark].map((hex) => toHct(fromHex(hex)));
+      const at = (tone: number) => toneOf(palette, tone);
       const forced = FORCED_FIXED.find(([pattern]) => pattern.test(name))?.[1] ?? darkHct.tone;
       const themedDark = at(forcedDark ? forced : darkHct.tone);
       return [name, { lightHct, darkHct, light: forcedDark ? themedDark : at(lightHct.tone), dark: themedDark }];
     }),
   );
-  const channels = (rgb: number) => `${rgb >> 16},${(rgb >> 8) & 255},${rgb & 255}`;
-  const write = (rgb: number, triplet: boolean) => (triplet ? channels(rgb) : `rgb(${channels(rgb)})`);
+  const write = (rgb: number, triplet: boolean) => (triplet ? `${unpack(rgb)}` : `rgb(${unpack(rgb)})`);
 
   const declarations = [...roles].flatMap(([name, { light }]) => [
     `--gm3-sys-color-${name}:${write(light, false)}`,
@@ -156,16 +153,12 @@ export function layer(tokens: Tokens, byValue: (css: string) => string): (css: s
     if (!css.includes("--gm3-sys-color-") && !css.includes("--dt-")) return byValue(css);
     const hidden: string[] = [];
     const hide = (text: string) => `--palette-hidden-${hidden.push(text) - 1}-`;
-    const defineAll = (declarations: string) => {
-      const scheme = fullScheme(declarations);
-      return declarations.replace(OWN_DEFINITION, (definition) => {
-        const themed = tokens.define(definition, scheme);
-        // Values that match no role, such as custom colors of a small part, are byValue's.
-        return themed === definition ? definition : hide(themed);
-      });
-    };
-    // Either the declarations of one rule or the text of a whole stylesheet.
-    const defined = css.includes("{") ? css.replace(/[^{}]+(?=\})/g, defineAll) : defineAll(css);
+    const scheme = fullScheme(css);
+    const defined = css.replace(OWN_DEFINITION, (definition) => {
+      const themed = tokens.define(definition, scheme);
+      // Values that match no role, such as custom colors of a small part, are byValue's.
+      return themed === definition ? definition : hide(themed);
+    });
     return byValue(defined.replace(KNOWN_FALLBACK, hide)).replace(
       /--palette-hidden-(\d+)-/g,
       (_, i) => hidden[+i],

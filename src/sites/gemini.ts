@@ -1,11 +1,11 @@
-import { type Site, onHost } from "./site";
+import type { Site } from "./site";
 
 // Gemini is built on Angular Material, with tokens of its own (--gem-sys-color-*,
 // --bard-color-*, --mat-*). Most hold baseline colors; these are the others.
 // Code highlighting and the colors of Gems carry meaning, so they stay.
 export const gemini: Site = {
   name: "Gemini",
-  owns: onHost("gemini.google.com"),
+  at: [{ host: "gemini.google.com" }],
   variables: false,
   colors: {
     primary: `

@@ -1,5 +1,5 @@
-import { toneHex } from "../content/palette";
-import { editorAnimations, editorColors, editorStyles, isEditor } from "./editors";
+import { toneHex } from "../color/rgb";
+import { editorAnimations, editorAt, editorColors, editorStyles } from "./editors";
 import type { Site, Theme } from "./site";
 
 // Names in the text style menu, drawn in the document's own fonts and colors.
@@ -27,7 +27,7 @@ const pageless = ({ palettes, forcedDark }: Theme) => {
 
 export const docs: Site = {
   name: "Docs",
-  owns: isEditor("document"),
+  at: editorAt("document"),
   lightOnly: true,
   darkWorksWell: true,
   animations: editorAnimations,

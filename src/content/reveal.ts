@@ -1,3 +1,5 @@
+import { ownStyle } from "./own-style";
+
 // Reveals a changed theme in a growing circle, from the top center.
 
 const DURATION = 800;
@@ -29,9 +31,7 @@ export async function reveal(change: () => void): Promise<void> {
   ) {
     return change();
   }
-  const style = document.createElement("style");
-  style.dataset.paletteCopy = "";
-  style.textContent = STYLES;
+  const style = ownStyle(STYLES);
   root.append(style);
   root.setAttribute(MARK, "");
 

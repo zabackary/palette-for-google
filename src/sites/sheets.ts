@@ -9,8 +9,8 @@ import {
   subtract,
   tone,
 } from "../content/filters";
-import { toneHex } from "../content/palette";
-import { editorAnimations, editorColors, editorStyles, isEditor } from "./editors";
+import { toneHex } from "../color/rgb";
+import { editorAnimations, editorAt, editorColors, editorStyles } from "./editors";
 import type { Site, Theme } from "./site";
 
 const HEADER_FILTER = "palette-header-filter";
@@ -47,7 +47,7 @@ const cellEditor = ({ palettes }: Theme) => `
 
 export const sheets: Site = {
   name: "Sheets",
-  owns: isEditor("spreadsheets"),
+  at: editorAt("spreadsheets"),
   lightOnly: true,
   animations: editorAnimations,
   colors: editorColors,

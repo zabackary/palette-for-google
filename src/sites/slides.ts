@@ -1,10 +1,10 @@
-import { toneHex } from "../content/palette";
-import { editorAnimations, editorColors, editorStyles, isEditor } from "./editors";
+import { toneHex } from "../color/rgb";
+import { editorAnimations, editorAt, editorColors, editorStyles } from "./editors";
 import type { Site } from "./site";
 
 export const slides: Site = {
   name: "Slides",
-  owns: isEditor("presentation"),
+  at: editorAt("presentation"),
   lightOnly: true,
   animations: editorAnimations,
   colors: editorColors,

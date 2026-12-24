@@ -1,6 +1,6 @@
-import { type Site, onHost } from "./site";
+import type { Site } from "./site";
 
 export const account: Site = {
   name: "Google Account",
-  owns: onHost("myaccount.google.com"),
+  at: [{ host: "myaccount.google.com" }],
 };

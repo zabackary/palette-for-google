@@ -1,9 +1,9 @@
-import { editorAnimations, editorColors, editorStyles, isEditor } from "./editors";
+import { editorAnimations, editorAt, editorColors, editorStyles } from "./editors";
 import type { Site } from "./site";
 
 export const vids: Site = {
   name: "Vids",
-  owns: isEditor("videos"),
+  at: editorAt("videos"),
   lightOnly: true,
   animations: editorAnimations,
   colors: editorColors,

@@ -1,5 +1,6 @@
 import type { TonalPalette } from "@material/material-color-utilities";
-import type { Palettes } from "./palette";
+import type { Palettes } from "../color/palette";
+import { fromHex, toneOf, unpack } from "../color/rgb";
 
 // Content drawn on a canvas can only be reached by a filter.
 
@@ -15,13 +16,11 @@ export type Linear = { matrix: Matrix; offset: Rgb };
 export type Shifting = { amount: Rgb; offset: number; shifts: Rgb[] };
 export type Filter = Linear | Shifting;
 
-export function tone(palette: TonalPalette, value: number): Rgb {
-  const argb = palette.getHct(value).toInt();
-  return [(argb >> 16) & 255, (argb >> 8) & 255, argb & 255].map((c) => c / 255) as Rgb;
-}
+const fractions = (rgb: number) => unpack(rgb).map((c) => c / 255) as Rgb;
 
-export const rgbFromHex = (hex: string) =>
-  [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as Rgb;
+export const tone = (palette: TonalPalette, value: number) => fractions(toneOf(palette, value));
+
+export const rgbFromHex = (hex: string) => fractions(fromHex(hex));
 
 export const dot = (a: Rgb, b: Rgb) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const subtract = (a: Rgb, b: Rgb) => a.map((c, i) => c - b[i]) as Rgb;

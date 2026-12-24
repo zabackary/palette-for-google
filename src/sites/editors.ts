@@ -1,9 +1,10 @@
-import type { Animations, Theme } from "./site";
+import type { Address, Animations, Theme } from "./site";
 
 // Shared by Docs, Sheets, Slides and Vids, which are built from the same parts.
 
-export const isEditor = (path: string) => (url: URL) =>
-  url.hostname === "docs.google.com" && url.pathname.split("/")[1] === path;
+export const editorAt = (path: string): Address[] => [
+  { host: "docs.google.com", path: new RegExp(`^/${path}(/|$)`) },
+];
 
 /** The color of links. */
 export const editorColors = { primary: "1155cc" };

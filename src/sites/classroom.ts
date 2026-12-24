@@ -1,4 +1,4 @@
-import { type Site, onHost } from "./site";
+import type { Site } from "./site";
 
 // Google's newer banners are pale drawings under /themes/gm3/, made for a title in the
 // text color. The older ones are photos and darker drawings, made for a white title.
@@ -12,7 +12,7 @@ const CLASS_COLOR = /^\.([\w-]+)((?:\.[\w-]+)?) \.([\w-]+), \.\1\2\.\3(?=,|$)/;
 
 export const classroom: Site = {
   name: "Classroom",
-  owns: onHost("classroom.google.com"),
+  at: [{ host: "classroom.google.com" }],
   lightOnly: true,
   keeps: CLASS_COLOR,
   styles: ({ forcedDark }) => `

@@ -1,6 +1,6 @@
-import { type Site, onHost } from "./site";
+import type { Site } from "./site";
 
 export const meet: Site = {
   name: "Meet",
-  owns: onHost("meet.google.com"),
+  at: [{ host: "meet.google.com" }],
 };

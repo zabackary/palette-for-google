@@ -1,6 +1,6 @@
-import { type Site, onHost } from "./site";
+import type { Site } from "./site";
 
 export const drive: Site = {
   name: "Drive",
-  owns: onHost("drive.google.com"),
+  at: [{ host: "drive.google.com" }],
 };

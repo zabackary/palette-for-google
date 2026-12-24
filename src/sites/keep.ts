@@ -1,8 +1,8 @@
-import { always, onHost, type Site } from "./site";
+import { type Site, always } from "./site";
 
 export const keep: Site = {
   name: "Keep",
-  owns: onHost("keep.google.com"),
+  at: [{ host: "keep.google.com" }],
   variables: false,
   isPanel: always,
   // Keep's yellow accent. The colors people give their notes are left alone.

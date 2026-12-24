@@ -8,7 +8,7 @@ const PATHS = /^\/(webhp|search|imghp|preferences)?$/;
 // of its AI glow and those that mean something: red and green, stars, and the like.
 export const search: Site = {
   name: "Search",
-  owns: (url) => url.hostname === "www.google.com" && PATHS.test(url.pathname),
+  at: [{ host: "www.google.com", path: PATHS }],
   colors: {
     // Links in dark theme come first.
     primary: `
