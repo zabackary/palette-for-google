@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { type PaletteName, colorTable } from "../src/color/baseline";
-import { APPS, type App, SITES, appForUrl } from "../src/sites";
+import { APPS, type App, SITES, appForUrl, embedderForUrl, isShared } from "../src/sites";
 
 test.each<[string, App | null]>([
   ["https://drive.google.com/drive/my-drive", "drive"],
@@ -51,4 +51,19 @@ describe.each(APPS)("colors of %s", (app) => {
     const table = colorTable(colors);
     for (const other of Object.values(like)) expect(table.has(parseInt(other, 16))).toBe(true);
   });
+});
+
+test("Gmail embeds apps, and hosts with several apps are shared", () => {
+  expect(embedderForUrl("https://mail.google.com")).toBe("gmail");
+  expect(embedderForUrl("https://docs.google.com")).toBe(null);
+  expect(isShared("https://docs.google.com")).toBe(true);
+  expect(isShared("https://www.google.com")).toBe(true);
+  expect(isShared("https://drive.google.com")).toBe(false);
+});
+
+test("Chat only skips Gmail's list of chats", () => {
+  const { skipsFrame } = SITES.chat;
+  expect(skipsFrame!({ host: "gmail", name: "gtn-roster-iframe-id" })).toBe(true);
+  expect(skipsFrame!({ host: "chat", name: "gtn-roster-iframe-id" })).toBe(false);
+  expect(skipsFrame!({ host: "gmail", name: "other" })).toBe(false);
 });
