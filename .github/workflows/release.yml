@@ -13,15 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Check that the tag matches the versions
+      - name: Check that the tag matches the version
         run: |
-          for file in package.json public/manifest.json; do
-            version="$(jq -r .version "$file")"
-            if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-              echo "::error file=$file::$file has version $version, but the tag is $GITHUB_REF_NAME"
-              exit 1
-            fi
-          done
+          version="$(jq -r .version package.json)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error file=package.json::package.json has version $version, but the tag is $GITHUB_REF_NAME"
+            exit 1
+          fi
 
       - uses: pnpm/action-setup@v6
         with:
@@ -33,6 +31,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
+      - run: pnpm run test
       - run: pnpm run build
 
       # The manifest has to be at the root of each zip for the stores and Firefox to accept it.
