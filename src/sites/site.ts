@@ -1,4 +1,4 @@
-import type { PaletteColors } from "../color/baseline";
+import type { PaletteColors, PaletteName } from "../color/baseline";
 import type { Filter } from "../content/filters";
 import type { Like, Palettes } from "../color/palette";
 
@@ -32,6 +32,13 @@ export interface Animations {
   dialogs?: { all: string; scrims: string };
 }
 
+/**
+ * What a variable's name says about its color. "own" is a color to leave alone, such as
+ * one of a brand, and "hue" one to judge by how it looks. Undefined goes by value, like
+ * everything that is no variable.
+ */
+export type VariableNames = (name: string) => PaletteName | "own" | "hue" | undefined;
+
 /** Pages by their host, and for hosts that several apps share, by their path. */
 export interface Address {
   host: string;
@@ -60,6 +67,11 @@ export interface Site {
    * match the plain colors around them. For sites that use few variables.
    */
   googleTones?: boolean;
+  /**
+   * Reads the palette of a color variable from its name, for sites with a system of
+   * their own. Not used in forced dark theme, which goes by value.
+   */
+  names?: VariableNames;
   /** Colors used here besides the shared baseline, by the palette to take them from. */
   colors?: Partial<PaletteColors>;
   /** Colors that take the place of another one, which sets their tone. */

@@ -5,6 +5,7 @@ import type { App } from "../sites";
 import type { Site, Theme } from "../sites/site";
 import { darkRecolor, darkStyles } from "./dark";
 import { type Filter, contentFilter } from "./filters";
+import { nameLayer } from "./names";
 import type { Recolor } from "./themer";
 import { buildTokens, layer } from "./tokens";
 
@@ -68,6 +69,7 @@ export function buildLook(
   else {
     const map = buildColorMap(palettes, table, site?.like);
     byValue = (css) => recolor(css, map);
+    if (site?.names) byValue = nameLayer(palettes, site.names, byValue);
   }
   return {
     css: [
