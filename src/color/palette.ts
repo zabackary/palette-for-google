@@ -21,6 +21,8 @@ const schemes: Record<Variant, new (hct: Hct, dark: boolean, contrast: number) =
 
 export type ColorMap = Map<number, number>;
 export type Palettes = Record<PaletteName | "error", TonalPalette>;
+/** Pairs of a color and the known one whose place it takes. */
+export type Like = readonly (readonly [color: number, other: number])[];
 
 type Choice = Pick<Settings, "seed" | "variant">;
 
@@ -52,16 +54,14 @@ export function buildPalettes(choice: Choice): Palettes {
 export function buildColorMap(
   palettes: Palettes,
   table: ColorTable = colorTable(),
-  like: Record<string, string> = {},
+  like: Like = [],
 ): ColorMap {
   const map: ColorMap = new Map();
   for (const [rgb, name] of table) {
     const { tone } = toHct(rgb);
     map.set(rgb, toneOf(palettes[name], tone));
   }
-  for (const [hex, other] of Object.entries(like)) {
-    map.set(parseInt(hex, 16), map.get(parseInt(other, 16))!);
-  }
+  for (const [rgb, other] of like) map.set(rgb, map.get(other)!);
   return map;
 }
 

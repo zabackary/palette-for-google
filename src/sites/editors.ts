@@ -7,7 +7,7 @@ export const editorAt = (path: string): Address[] => [
 ];
 
 /** The color of links. */
-export const editorColors = { primary: "1155cc" };
+export const editorColors = { primary: [0x1155cc] };
 
 // Product logos among the icons, which keep their colors. Many plain icons have similar
 // names, such as "docs-icon-drive-2026-18x18", so this only names the colorful ones.

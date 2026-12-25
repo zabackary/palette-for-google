@@ -24,9 +24,10 @@ export const tasks: Site = {
   isPanel: always,
   // The same surfaces and chips, in Tasks' own light and dark themes.
   colors: {
-    neutral: `
-      2a2b2e 303134 36373a 38393c 3c3d40 212225 232628
-      f7f7f7 e8e8e9 d7d8d8 e1e2e3`,
+    neutral: [
+      0x2a2b2e, 0x303134, 0x36373a, 0x38393c, 0x3c3d40, 0x212225, 0x232628,
+      0xf7f7f7, 0xe8e8e9, 0xd7d8d8, 0xe1e2e3,
+    ],
   },
   styles: ({ palettes, forcedDark }) =>
     forcedDark

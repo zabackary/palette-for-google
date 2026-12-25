@@ -44,7 +44,7 @@ describe("recolor", () => {
     }
   });
   test("takes the place of another color where a site says so", () => {
-    const like = buildColorMap(palettes, table, { "1a0dab": "0b57d0" });
+    const like = buildColorMap(palettes, table, [[0x1a0dab, 0x0b57d0]]);
     expect(recolor("color:#1a0dab", like)).toBe(`color:${blue}`);
   });
 });

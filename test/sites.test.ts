@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { type PaletteName, colorTable } from "../src/color/baseline";
+import { colorTable } from "../src/color/baseline";
+import { toHex } from "../src/color/rgb";
 import { APPS, type App, SITES, appForUrl, embedderForUrl, isShared } from "../src/sites";
 
 test.each<[string, App | null]>([
@@ -33,23 +34,21 @@ test.each<[string, App | null]>([
 ])("%s belongs to %s", (url, app) => expect(appForUrl(url)).toBe(app));
 
 describe.each(APPS)("colors of %s", (app) => {
-  const { colors = {}, like = {} } = SITES[app];
-  const listed = Object.entries(colors).flatMap(([palette, hexes]) =>
-    hexes.trim().split(/\s+/).map((hex): [string, PaletteName] => [hex, palette as PaletteName]),
-  );
+  const { colors = {}, like = [] } = SITES[app];
+  const listed = Object.values(colors).flat();
 
   test("are valid", () => {
-    for (const hex of [...listed.map(([hex]) => hex), ...Object.entries(like).flat()]) {
-      expect(hex).toMatch(/^[0-9a-f]{6}$/);
+    for (const rgb of [...listed, ...like.flat()]) {
+      expect(Number.isInteger(rgb) && rgb >= 0 && rgb <= 0xffffff, toHex(rgb)).toBe(true);
     }
   });
   test("are listed once", () => {
-    const hexes = listed.map(([hex]) => hex);
-    expect(hexes.filter((hex, i) => hexes.indexOf(hex) !== i)).toEqual([]);
+    const repeated = listed.filter((rgb, i) => listed.indexOf(rgb) !== i);
+    expect(repeated.map(toHex)).toEqual([]);
   });
   test("only follow colors that are known", () => {
     const table = colorTable(colors);
-    for (const other of Object.values(like)) expect(table.has(parseInt(other, 16))).toBe(true);
+    for (const [, other] of like) expect(table.has(other)).toBe(true);
   });
 });
 

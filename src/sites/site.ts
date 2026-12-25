@@ -1,6 +1,6 @@
-import type { PaletteName } from "../color/baseline";
+import type { PaletteColors } from "../color/baseline";
 import type { Filter } from "../content/filters";
-import type { Palettes } from "../color/palette";
+import type { Like, Palettes } from "../color/palette";
 
 /** What a site's overrides can depend on. */
 export interface Theme {
@@ -60,10 +60,10 @@ export interface Site {
    * match the plain colors around them. For sites that use few variables.
    */
   googleTones?: boolean;
-  /** Hex colors used here besides the shared baseline, by the palette to take them from. */
-  colors?: Partial<Record<PaletteName, string>>;
-  /** Hex colors that take the place of another one, which sets their tone. */
-  like?: Record<string, string>;
+  /** Colors used here besides the shared baseline, by the palette to take them from. */
+  colors?: Partial<PaletteColors>;
+  /** Colors that take the place of another one, which sets their tone. */
+  like?: Like;
   /** Matches selectors of rules whose colors are the app's own and have to stay. */
   keeps?: RegExp;
   /** Whether this address is a side panel, which other apps put on white. */

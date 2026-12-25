@@ -6,5 +6,5 @@ export const keep: Site = {
   variables: false,
   isPanel: always,
   // Keep's yellow accent. The colors people give their notes are left alone.
-  colors: { secondary: "feefc3 41331c" },
+  colors: { secondary: [0xfeefc3, 0x41331c] },
 };

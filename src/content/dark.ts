@@ -1,6 +1,6 @@
 import type { ColorTable } from "../color/baseline";
 import type { Palettes } from "../color/palette";
-import { fromHex, replaceColors, replaceTriplets, toHct, toneHex, toneOf, unpack } from "../color/rgb";
+import { replaceColors, replaceTriplets, toHct, toneHex, toneOf, unpack } from "../color/rgb";
 
 // Forces a dark theme on apps that only ship a light one, by moving each color
 // to the tone that plays the same role in Material 3's dark scheme.
@@ -23,11 +23,10 @@ function follow(curve: Curve, tone: number): number {
   return y0 + ((y1 - y0) * (tone - x0)) / (x1 - x0);
 }
 
-const ERROR = new Set(
-  "410e0b 601410 8c1d18 b3261e dc362e e46962 ec928e f2b8b5 f9dedc fceeee c5221f d93025 ea4335 fce8e6"
-    .split(" ")
-    .map(fromHex),
-);
+const ERROR = new Set([
+  0x410e0b, 0x601410, 0x8c1d18, 0xb3261e, 0xdc362e, 0xe46962, 0xec928e, 0xf2b8b5, 0xf9dedc, 0xfceeee, 0xc5221f,
+  0xd93025, 0xea4335, 0xfce8e6,
+]);
 
 const DECLARATION = /([\w-]+)(\s*:\s*)([^;{}]+)/g;
 const FOREGROUND = /^(color|fill|stroke|caret-color|-webkit-text-fill-color)$|^--.*(^|-)(on|text|label|icon|ink)(-|$)/;

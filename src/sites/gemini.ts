@@ -8,16 +8,21 @@ export const gemini: Site = {
   at: [{ host: "gemini.google.com" }],
   variables: false,
   colors: {
-    primary: `
-      1f3760 e7f2ff 3186ff 4fa0ff 60c1ff 9dd2ff 1f3b9b 487fed 04409f a1c9ff 76acff 4e8ff8
-      3b4456 aec6f6 d6e2fb d1e1ff 6991d6 36568d edf2fc e8eefb 32373c 383d45 161c25`,
-    tertiary: `
-      5848e6 888dff 986dff b6bdff bbc3ff 4d34cf 9d8bff 4854ff a1a8ff 3c76ff afc2ff 6f7aff 7297ff
-      969dff 3d2898 5259fd`,
-    secondary: "e8f2ff 4b3ba5 ebf1ff 7043c1 46389a e2eeff 6a40b6 ecf1ff",
-    neutral: `
-      111315 14181d 1c1c1e 161617 141414 171717 191d1c 202424 222327 2a2a2a 35383b 43474e
-      d3dbe5 e5ecf2 f0f4f8 f3f6fc f8f9fc f4f3f2 faf9f9 f2f0f0`,
-    neutralVariant: "4c505a adb0bc 727676 9a9b9c 5c5f5e a9acaa 6d767c",
+    primary: [
+      0x1f3760, 0xe7f2ff, 0x3186ff, 0x4fa0ff, 0x60c1ff, 0x9dd2ff, 0x1f3b9b, 0x487fed, 0x04409f, 0xa1c9ff, 0x76acff,
+      0x4e8ff8, 0x3b4456, 0xaec6f6, 0xd6e2fb, 0xd1e1ff, 0x6991d6, 0x36568d, 0xedf2fc, 0xe8eefb, 0x32373c, 0x383d45,
+      0x161c25,
+    ],
+    tertiary: [
+      0x5848e6, 0x888dff, 0x986dff, 0xb6bdff, 0xbbc3ff, 0x4d34cf, 0x9d8bff, 0x4854ff, 0xa1a8ff, 0x3c76ff, 0xafc2ff,
+      0x6f7aff, 0x7297ff, 0x969dff, 0x3d2898, 0x5259fd,
+    ],
+    secondary: [0xe8f2ff, 0x4b3ba5, 0xebf1ff, 0x7043c1, 0x46389a, 0xe2eeff, 0x6a40b6, 0xecf1ff],
+    neutral: [
+      0x111315, 0x14181d, 0x1c1c1e, 0x161617, 0x141414, 0x171717, 0x191d1c, 0x202424, 0x222327, 0x2a2a2a, 0x35383b,
+      0x43474e,
+      0xd3dbe5, 0xe5ecf2, 0xf0f4f8, 0xf3f6fc, 0xf8f9fc, 0xf4f3f2, 0xfaf9f9, 0xf2f0f0,
+    ],
+    neutralVariant: [0x4c505a, 0xadb0bc, 0x727676, 0x9a9b9c, 0x5c5f5e, 0xa9acaa, 0x6d767c],
   },
 };
