@@ -29,7 +29,6 @@ test.each<[string, App | null]>([
   ["https://www.google.com/search?q=a", "search"],
   ["https://www.google.com/maps", null],
   ["https://www.google.com/searching", null],
-  ["https://ogs.google.com/u/0/widget/app", "bar"],
   ["https://example.com/", null],
   ["about:blank", null],
 ])("%s belongs to %s", (url, app) => expect(appForUrl(url)).toBe(app));

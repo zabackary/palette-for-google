@@ -1,10 +1,11 @@
-import { type App, type Host, SITES, appForUrl, embedderForUrl, isApp, isHost, isShared } from "../sites";
+import { type App, type Host, SITES, appForUrl, embedderForUrl, isApp, isHost, isShared, siteForUrl } from "../sites";
 
 export const isTop = window === window.top;
 
 /** Which app's settings apply on a page, and which page the theme should match. */
 export interface Place {
-  app: App;
+  /** Null for the Google bar's menus in a page that is no app, such as Gmail. */
+  app: App | null;
   host: Host;
 }
 
@@ -15,14 +16,15 @@ export async function locate(): Promise<Place | null> {
   if (!top?.startsWith("https://")) return null;
   const embedder = embedderForUrl(top);
   let place: Place;
-  if (embedder && own !== "bar") {
-    if (!own) return null;
-    place = { app: own, host: embedder };
-  } else {
-    // The Google bar's menus ask even in an embedder, as Chat has pages on Gmail's origin.
+  if (embedder && own) place = { app: own, host: embedder };
+  else {
+    // Of the frames that are no app, an embedder only has the Google bar's menus themed.
+    if (embedder && !siteForUrl(location.href)) return null;
+    // Asks even where the embedder is known, as Chat has pages on Gmail's origin.
     const host = isShared(top) ? await askTop(top) : (appForUrl(top) ?? embedder);
     if (!host) return null;
-    place = { app: isApp(host) ? host : "bar", host };
+    const app = isApp(host) ? host : null;
+    place = { app, host };
   }
   if (own && SITES[own].skipsFrame?.({ host: place.host, name: window.name })) return null;
   return place;
