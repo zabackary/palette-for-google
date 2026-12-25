@@ -67,6 +67,7 @@ function render() {
   pseudo.checked = !!settings.pseudoVariablesOnly;
   // By default some of them do and some don't.
   pseudo.indeterminate = settings.pseudoVariablesOnly === null;
+  $("reset-pseudo-variables-only").dataset.unused = String(!settings.pseudoVariablesOnly);
   $("reset-all-variables-only").dataset.unused = String(
     !Object.keys(settings.variablesOnly).length && settings.pseudoVariablesOnly === null,
   );
@@ -100,6 +101,7 @@ $("reset-variables-only").onclick = () => {
   update({ variablesOnly });
 };
 bind("pseudo-variables-only", update, ({ checked }) => ({ pseudoVariablesOnly: checked }));
+$("reset-pseudo-variables-only").onclick = () => update({ pseudoVariablesOnly: false });
 $("reset-all-variables-only").onclick = () => update({ variablesOnly: {}, pseudoVariablesOnly: null });
 const debugMenu = $("debug-menu");
 document.querySelector<HTMLElement>("h1 img")!.oncontextmenu = (event) => {
