@@ -5,6 +5,7 @@ import { chat } from "./chat";
 import { classroom } from "./classroom";
 import { contacts } from "./contacts";
 import { docs } from "./docs";
+import { drawings } from "./drawings";
 import { drive } from "./drive";
 import { editorHome } from "./editor-home";
 import { gemini } from "./gemini";
@@ -20,7 +21,7 @@ import { translate } from "./translate";
 import { vids } from "./vids";
 
 const sites = {
-  drive, calendar, classroom, docs, sheets, slides, vids, tasks, chat, meet, contacts, account,
+  drive, calendar, classroom, docs, sheets, slides, drawings, vids, tasks, chat, meet, contacts, account,
   translate, gemini, keep, search,
 };
 /** Saved settings refer to these keys, so renaming one resets it. */

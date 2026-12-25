@@ -20,6 +20,7 @@ test.each<[string, App | null]>([
   ["https://docs.google.com/documents/d/1", null],
   ["https://docs.google.com/spreadsheets/d/1/edit#gid=0", "sheets"],
   ["https://docs.google.com/presentation/d/1", "slides"],
+  ["https://docs.google.com/drawings/d/1/edit", "drawings"],
   ["https://docs.google.com/videos/d/1", "vids"],
   ["https://docs.google.com/forms/d/1", null],
   ["https://docs.google.com/", null],
