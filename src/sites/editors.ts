@@ -1,6 +1,7 @@
+import { toneHex } from "../color/rgb";
 import type { Address, Animations, Theme } from "./site";
 
-// Shared by Docs, Sheets, Slides and Vids, which are built from the same parts.
+// Shared by Docs, Sheets, Slides, Drawings and Vids, which are built from the same parts.
 
 export const editorAt = (path: string): Address[] => [
   { host: "docs.google.com", path: new RegExp(`^/${path}(/|$)`) },
@@ -44,6 +45,19 @@ export const editorStyles = ({ forcedDark }: Theme) =>
     filter: invert(1);
   }`
     : "";
+
+/**
+ * Selection in Slides and Drawings, drawn with SVG attributes. The handles have frames of
+ * their own next to the content, which keeps its colors, but the halo around a selected
+ * shape sits among the content, where only its color and opacity tell it apart.
+ */
+export const handleStyles = ({ palettes, forcedDark }: Theme) => {
+  const color = toneHex(palettes.primary, forcedDark ? 80 : 40);
+  return `
+  #workspace > svg [fill="#1a73e8"] { fill: ${color}; }
+  #workspace > svg [stroke="#1a73e8"] { stroke: ${color}; }
+  #pages [stroke="#8ab4f8"][stroke-opacity="0.6"] { stroke: ${toneHex(palettes.primary, 80)}; }`;
+};
 
 // Google is rewriting these interfaces piece by piece. The new parts have classes
 // like "javascriptMaterialdesignGm3WizButton" and animate by themselves, so this

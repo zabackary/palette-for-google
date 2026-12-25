@@ -1,5 +1,5 @@
 import { toneHex } from "../color/rgb";
-import { editorAnimations, editorAt, editorColors, editorStyles } from "./editors";
+import { editorAnimations, editorAt, editorColors, editorStyles, handleStyles } from "./editors";
 import type { Site } from "./site";
 
 export const slides: Site = {
@@ -11,6 +11,7 @@ export const slides: Site = {
   colors: editorColors,
   styles: (theme) => `
   ${editorStyles(theme)}
+  ${handleStyles(theme)}
   /* The selected slide, which is colored inline. */
   [style*="stroke: rgb(11, 87, 208)"] {
     stroke: ${toneHex(theme.palettes.primary, theme.forcedDark ? 80 : 40)} !important;
