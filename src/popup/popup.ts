@@ -54,6 +54,7 @@ async function update(changes: Partial<Settings>) {
 function render() {
   const { settings } = state;
   renderControls();
+  $<HTMLInputElement>("variables-only").checked = settings.variablesOnly;
   for (const { id, name, apps } of GLOBAL) {
     const on = apps.filter((app) => settings[name][app]).length;
     const box = $<HTMLInputElement>(id);
@@ -75,6 +76,22 @@ function render() {
 }
 
 setUpControls(SWATCHES, update, render);
+
+bind("variables-only", update, ({ checked }) => ({ variablesOnly: checked }));
+const debugMenu = $("debug-menu");
+document.querySelector<HTMLElement>("h1 img")!.oncontextmenu = (event) => {
+  event.preventDefault();
+  debugMenu.hidden = false;
+  $("variables-only").focus();
+};
+document.addEventListener("pointerdown", ({ target }) => {
+  if (!debugMenu.contains(target as Node)) debugMenu.hidden = true;
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || debugMenu.hidden) return;
+  event.preventDefault(); // It would close the whole popup.
+  debugMenu.hidden = true;
+});
 
 function hint(text: string) {
   const p = document.createElement("p");
