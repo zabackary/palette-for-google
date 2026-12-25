@@ -1,5 +1,5 @@
 import { toneHex } from "../color/rgb";
-import { type Site, always } from "./site";
+import { type Site, type VariableNames, always } from "./site";
 
 /**
  * Tasks paints menus and the date chip with variables of its own, whose values
@@ -18,10 +18,16 @@ const DARK_TONES: Record<string, number> = {
   "hub-chip-hover-focus-background": 24,
 };
 
+// Its own variables for parts that predate the system ones, all grays and blues. Shadows go by value.
+const PART =
+  /^--(?:gm2-(?:primary-variant|secondary-grey)|on-hover-(?:background|color-primary)|border-color|elevation-\ddp-color|(?:quantum|hub-chip|(?:list-)?picker|task-list-switcher|task-item|collapsible-section|drag-card-title|assignee-chip|action-menu)-[a-z-]*(?:color|background|disabled)|tasks-today-chip)$/;
+const names: VariableNames = (name) => (PART.test(name) ? "hue" : undefined);
+
 export const tasks: Site = {
   name: "Tasks",
   at: [{ host: "tasks.google.com" }],
   isPanel: always,
+  names,
   // The same surfaces and chips, in Tasks' own light and dark themes.
   colors: {
     neutral: [
