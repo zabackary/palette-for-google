@@ -21,8 +21,11 @@ export interface Settings {
    * This was once a boolean, which can still be stored and has to count as empty.
    */
   variablesOnly: Partial<Record<App, boolean>>;
-  /** The same for all sites that are no app: the Google bar's menus and the editors' homepages. */
-  pseudoVariablesOnly: boolean;
+  /**
+   * The same for all sites that are no app: the Google bar's menus and the editors'
+   * homepages. Null leaves each to its own default.
+   */
+  pseudoVariablesOnly: boolean | null;
   apps: Record<App, boolean>;
   /** Only read for sites marked lightOnly. */
   forceDark: Partial<Record<App, boolean>>;
@@ -36,7 +39,7 @@ export const DEFAULTS: Settings = {
   variant: "tonal",
   animations: false,
   variablesOnly: {},
-  pseudoVariablesOnly: false,
+  pseudoVariablesOnly: null,
   apps: Object.fromEntries(APPS.map((app) => [app, true])) as Record<App, boolean>,
   forceDark: {},
   tintContent: {},

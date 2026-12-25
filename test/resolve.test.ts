@@ -34,9 +34,8 @@ describe("resolveMode", () => {
   });
   test("has an editor's homepage follow the editor, except for what is about documents", () => {
     const home = page({ site: editorHome });
-    const docs = settings({ ...forced, variablesOnly: { docs: true } });
-    expect(resolveMode(docs, home)).toEqual({ on: true, forcedDark: true, tinted: false, variablesOnly: false });
-    const off = { ...docs, apps: { ...DEFAULTS.apps, docs: false } };
+    expect(resolveMode(forced, home)).toEqual({ on: true, forcedDark: true, tinted: false, variablesOnly: true });
+    const off = { ...forced, apps: { ...DEFAULTS.apps, docs: false } };
     expect(resolveMode(off, home)).toMatchObject({ on: false, forcedDark: false });
   });
   test("has frames follow the page around them", () => {
@@ -120,6 +119,13 @@ describe("with variables only", () => {
     expect(only({})).toBe(false);
     expect(only({ isTop: false, site: null })).toBe(false);
   });
+  test("is the default for the editors' homepages, whatever the editor is set to", () => {
+    const only = (changes: Partial<Settings>) =>
+      resolveMode(settings(changes), page({ site: editorHome })).variablesOnly;
+    expect(only({})).toBe(true);
+    expect(only({ variablesOnly: { docs: false } })).toBe(true);
+    expect(only({ pseudoVariablesOnly: false, variablesOnly: { docs: true } })).toBe(false);
+  });
   test("ignores the app around the apps launcher and the account menu", () => {
     const menu = page({ isTop: false, site: bar });
     expect(resolveMode(DEFAULTS, menu).variablesOnly).toBe(false);
@@ -136,7 +142,7 @@ test("looksDifferent ignores what does not show at rest", () => {
   expect(looksDifferent("docs", SITES.docs, DEFAULTS, settings({ seed: "#0061a4" }))).toBe(true);
   expect(looksDifferent("docs", SITES.docs, DEFAULTS, settings({ variablesOnly: { docs: false } }))).toBe(true);
   expect(looksDifferent("docs", SITES.docs, DEFAULTS, settings({ variablesOnly: { docs: true, sheets: true } }))).toBe(false);
-  const pseudo = settings({ pseudoVariablesOnly: true });
+  const pseudo = settings({ pseudoVariablesOnly: false });
   expect(looksDifferent("docs", SITES.docs, DEFAULTS, pseudo)).toBe(false);
   expect(looksDifferent("docs", editorHome, DEFAULTS, pseudo)).toBe(true);
 });

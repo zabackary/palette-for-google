@@ -39,7 +39,7 @@ export interface Mode {
 function leavesPlainColors(settings: Settings, app: App | null, site: Site | null): boolean {
   const styledBy = site ? APPS.find((name) => SITES[name] === site) : app;
   if (styledBy) return usesVariablesOnly(settings, styledBy);
-  return !!site && settings.pseudoVariablesOnly;
+  return !!site && (settings.pseudoVariablesOnly ?? !!site.variablesOnly);
 }
 
 export function resolveMode(settings: Settings, { app, site, isTop, nativelyLight, hostDark }: PageState): Mode {
