@@ -1,6 +1,6 @@
 import type { DynamicScheme, Hct } from "@material/material-color-utilities";
 import { type Palettes, roleColor } from "../color/palette";
-import { findColor, fromHex, pack, toHct, toneOf, unpack } from "../color/rgb";
+import { findColor, pack, toHct, toneOf, unpack } from "../color/rgb";
 
 // Google's system color variables, --gm3-sys-color-*. Most rules read them with a
 // fallback, "var(--gm3-sys-color-surface, #fff)", and that fallback is always the
@@ -12,38 +12,61 @@ import { findColor, fromHex, pack, toHct, toneOf, unpack } from "../color/rgb";
 // to two tones paler than those of the library's roles. Most apps get the library's, and
 // those that mix variables with plain colors keep the baseline's, so that the two match.
 
-type Role = [palette: keyof Palettes, light: string, dark: string];
-
-const ROLES: Record<string, Role> = {};
-const list = `
-  primary: primary 0b57d0 a8c7fa | on-primary: primary ffffff 062e6f
-  primary-container: primary d3e3fd 0842a0 | on-primary-container: primary 0842a0 d3e3fd
-  inverse-primary: primary a8c7fa 0b57d0 | surface-tint: primary 6991d6 d1e1ff
-  secondary: secondary 00639b 7fcfff | on-secondary: secondary ffffff 003355
-  secondary-container: secondary c2e7ff 004a77 | on-secondary-container: secondary 004a77 c2e7ff
-  tertiary: tertiary 146c2e 6dd58c | on-tertiary: tertiary ffffff 0a3818
-  tertiary-container: tertiary c4eed0 0f5223 | on-tertiary-container: tertiary 0f5223 c4eed0
-  error: error b3261e f2b8b5 | on-error: error ffffff 601410
-  error-container: error f9dedc 8c1d18 | on-error-container: error 8c1d18 f9dedc
-  background: neutral ffffff 131314 | on-background: neutral 1f1f1f e3e3e3
-  surface: neutral ffffff 131314 | on-surface: neutral 1f1f1f e3e3e3
-  surface-bright: neutral ffffff 37393b | surface-dim: neutral d3dbe5 131314
-  surface-container-lowest: neutral ffffff 0e0e0e | surface-container-low: neutral f8fafd 1b1b1b
-  surface-container: neutral f0f4f9 1e1f20 | surface-container-high: neutral e9eef6 282a2c
-  surface-container-highest: neutral dde3ea 333537
-  surface-variant: neutralVariant e1e3e1 444746 | on-surface-variant: neutralVariant 444746 c4c7c5
-  outline: neutralVariant 747775 8e918f | outline-variant: neutralVariant c4c7c5 444746
-  inverse-surface: neutral 303030 e3e3e3 | inverse-on-surface: neutral f2f2f2 303030
-  primary-fixed: primary d3e3fd d3e3fd | primary-fixed-dim: primary a8c7fa a8c7fa
-  on-primary-fixed: primary 041e49 041e49 | on-primary-fixed-variant: primary 0842a0 0842a0
-  secondary-fixed: secondary c2e7ff c2e7ff | secondary-fixed-dim: secondary 7fcfff 7fcfff
-  on-secondary-fixed: secondary 001d35 001d35 | on-secondary-fixed-variant: secondary 004a77 004a77
-  tertiary-fixed: tertiary c4eed0 c4eed0 | tertiary-fixed-dim: tertiary 6dd58c 6dd58c
-  on-tertiary-fixed: tertiary 072711 072711 | on-tertiary-fixed-variant: tertiary 0f5223 0f5223`;
-for (const entry of list.trim().split(/[|\n]/)) {
-  const [name, palette, light, dark] = entry.trim().split(/:?\s+/);
-  ROLES[name] = [palette as keyof Palettes, light, dark];
+interface Role {
+  palette: keyof Palettes;
+  light: number;
+  dark: number;
 }
+
+const ROLES = {
+  "primary": { palette: "primary", light: 0x0b57d0, dark: 0xa8c7fa },
+  "on-primary": { palette: "primary", light: 0xffffff, dark: 0x062e6f },
+  "primary-container": { palette: "primary", light: 0xd3e3fd, dark: 0x0842a0 },
+  "on-primary-container": { palette: "primary", light: 0x0842a0, dark: 0xd3e3fd },
+  "inverse-primary": { palette: "primary", light: 0xa8c7fa, dark: 0x0b57d0 },
+  "surface-tint": { palette: "primary", light: 0x6991d6, dark: 0xd1e1ff },
+  "secondary": { palette: "secondary", light: 0x00639b, dark: 0x7fcfff },
+  "on-secondary": { palette: "secondary", light: 0xffffff, dark: 0x003355 },
+  "secondary-container": { palette: "secondary", light: 0xc2e7ff, dark: 0x004a77 },
+  "on-secondary-container": { palette: "secondary", light: 0x004a77, dark: 0xc2e7ff },
+  "tertiary": { palette: "tertiary", light: 0x146c2e, dark: 0x6dd58c },
+  "on-tertiary": { palette: "tertiary", light: 0xffffff, dark: 0x0a3818 },
+  "tertiary-container": { palette: "tertiary", light: 0xc4eed0, dark: 0x0f5223 },
+  "on-tertiary-container": { palette: "tertiary", light: 0x0f5223, dark: 0xc4eed0 },
+  "error": { palette: "error", light: 0xb3261e, dark: 0xf2b8b5 },
+  "on-error": { palette: "error", light: 0xffffff, dark: 0x601410 },
+  "error-container": { palette: "error", light: 0xf9dedc, dark: 0x8c1d18 },
+  "on-error-container": { palette: "error", light: 0x8c1d18, dark: 0xf9dedc },
+  "background": { palette: "neutral", light: 0xffffff, dark: 0x131314 },
+  "on-background": { palette: "neutral", light: 0x1f1f1f, dark: 0xe3e3e3 },
+  "surface": { palette: "neutral", light: 0xffffff, dark: 0x131314 },
+  "on-surface": { palette: "neutral", light: 0x1f1f1f, dark: 0xe3e3e3 },
+  "surface-bright": { palette: "neutral", light: 0xffffff, dark: 0x37393b },
+  "surface-dim": { palette: "neutral", light: 0xd3dbe5, dark: 0x131314 },
+  "surface-container-lowest": { palette: "neutral", light: 0xffffff, dark: 0x0e0e0e },
+  "surface-container-low": { palette: "neutral", light: 0xf8fafd, dark: 0x1b1b1b },
+  "surface-container": { palette: "neutral", light: 0xf0f4f9, dark: 0x1e1f20 },
+  "surface-container-high": { palette: "neutral", light: 0xe9eef6, dark: 0x282a2c },
+  "surface-container-highest": { palette: "neutral", light: 0xdde3ea, dark: 0x333537 },
+  "surface-variant": { palette: "neutralVariant", light: 0xe1e3e1, dark: 0x444746 },
+  "on-surface-variant": { palette: "neutralVariant", light: 0x444746, dark: 0xc4c7c5 },
+  "outline": { palette: "neutralVariant", light: 0x747775, dark: 0x8e918f },
+  "outline-variant": { palette: "neutralVariant", light: 0xc4c7c5, dark: 0x444746 },
+  "inverse-surface": { palette: "neutral", light: 0x303030, dark: 0xe3e3e3 },
+  "inverse-on-surface": { palette: "neutral", light: 0xf2f2f2, dark: 0x303030 },
+  "primary-fixed": { palette: "primary", light: 0xd3e3fd, dark: 0xd3e3fd },
+  "primary-fixed-dim": { palette: "primary", light: 0xa8c7fa, dark: 0xa8c7fa },
+  "on-primary-fixed": { palette: "primary", light: 0x041e49, dark: 0x041e49 },
+  "on-primary-fixed-variant": { palette: "primary", light: 0x0842a0, dark: 0x0842a0 },
+  "secondary-fixed": { palette: "secondary", light: 0xc2e7ff, dark: 0xc2e7ff },
+  "secondary-fixed-dim": { palette: "secondary", light: 0x7fcfff, dark: 0x7fcfff },
+  "on-secondary-fixed": { palette: "secondary", light: 0x001d35, dark: 0x001d35 },
+  "on-secondary-fixed-variant": { palette: "secondary", light: 0x004a77, dark: 0x004a77 },
+  "tertiary-fixed": { palette: "tertiary", light: 0xc4eed0, dark: 0xc4eed0 },
+  "tertiary-fixed-dim": { palette: "tertiary", light: 0x6dd58c, dark: 0x6dd58c },
+  "on-tertiary-fixed": { palette: "tertiary", light: 0x072711, dark: 0x072711 },
+  "on-tertiary-fixed-variant": { palette: "tertiary", light: 0x0f5223, dark: 0x0f5223 },
+} satisfies Record<string, Role>;
 
 // Forced dark has no dark text to put on a color that stays light, as its rules
 // were written for a light page, so there the fixed colors turn dark as well.
@@ -111,9 +134,9 @@ export function buildTokens(
   schemes?: Record<Scheme, DynamicScheme>,
 ): Tokens {
   const roles = new Map(
-    Object.entries(ROLES).map(([name, [source, light, dark]]) => {
-      const palette = palettes[source];
-      const [lightHct, darkHct] = [light, dark].map((hex) => toHct(fromHex(hex)));
+    Object.entries(ROLES).map(([name, role]) => {
+      const palette = palettes[role.palette];
+      const [lightHct, darkHct] = [toHct(role.light), toHct(role.dark)];
       const themed = (scheme: Scheme) =>
         schemes ? roleColor(schemes[scheme], name) : toneOf(palette, (scheme === "light" ? lightHct : darkHct).tone);
       const forced = forcedDark && FORCED_FIXED.find(([pattern]) => pattern.test(name))?.[1];
