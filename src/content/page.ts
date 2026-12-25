@@ -52,6 +52,7 @@ const FRAME_DELAY_MS = 60;
 export class Page {
   /** In a frame, the place is the app around it, and the frame may belong to another. */
   private site: Site | null;
+  private isBar = !isTop && isBarFrame(new URL(location.href));
   private cacheKey: string;
   private cache: PageCache = { sheets: {} };
   private themer: Themer;
@@ -83,7 +84,7 @@ export class Page {
     );
     if (this.site?.animations) this.animations.push(this.site.animations);
     if (isTop) this.animations.push(barAnimations);
-    else if (isBarFrame(new URL(location.href))) this.animations.push(barFrameAnimations);
+    else if (this.isBar) this.animations.push(barFrameAnimations);
   }
 
   private get lightOnly() {
@@ -146,9 +147,9 @@ export class Page {
   }
 
   private render() {
-    const { settings, site, nativelyLight, hostDark } = this;
+    const { settings, site, isBar, nativelyLight, hostDark } = this;
     if (!settings) return;
-    this.mode = resolveMode(settings, { app: this.place.app, site, isTop, nativelyLight, hostDark });
+    this.mode = resolveMode(settings, { app: this.place.app, site, isTop, isBar, nativelyLight, hostDark });
     const { on, forcedDark, tinted } = this.mode;
     const root = document.documentElement;
     markPage(root, forcedDark ? "dark" : on ? "on" : "off", tinted);

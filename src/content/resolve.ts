@@ -16,6 +16,8 @@ export interface PageState {
   app: App;
   site: Site | null;
   isTop: boolean;
+  /** It is the apps launcher or the account menu, which any app can show. */
+  isBar: boolean;
   /** The page is light by itself, as far as we know. */
   nativelyLight: boolean;
   /** The page around this frame is dark. */
@@ -30,7 +32,8 @@ export interface Mode {
   variablesOnly: boolean;
 }
 
-export function resolveMode(settings: Settings, { app, site, isTop, nativelyLight, hostDark }: PageState): Mode {
+export function resolveMode(settings: Settings, page: PageState): Mode {
+  const { app, site, isTop, isBar, nativelyLight, hostDark } = page;
   const on = settings.apps[app];
   const wantsDark = isTop ? !!site?.lightOnly && !!settings.forceDark[app] : hostDark;
   // This depends on whose styles they are, so a frame goes by its own app if it has one.
@@ -40,7 +43,8 @@ export function resolveMode(settings: Settings, { app, site, isTop, nativelyLigh
     on,
     forcedDark: on && nativelyLight && wantsDark,
     tinted: on && isTop && !!site?.content && !!settings.tintContent[app],
-    variablesOnly: usesVariablesOnly(settings, styledBy),
+    // The bar's menus need their plain colors replaced, whatever the app around them does.
+    variablesOnly: !isBar && usesVariablesOnly(settings, styledBy),
   };
 }
 

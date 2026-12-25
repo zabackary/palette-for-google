@@ -5,7 +5,7 @@ import { APPS, SITES } from "../src/sites";
 import type { Site } from "../src/sites/site";
 
 const page = (state: Partial<PageState>): PageState => ({
-  app: "docs", site: SITES.docs, isTop: true, nativelyLight: true, hostDark: false, ...state,
+  app: "docs", site: SITES.docs, isTop: true, isBar: false, nativelyLight: true, hostDark: false, ...state,
 });
 const settings = (changes: Partial<Settings>): Settings => ({ ...DEFAULTS, ...changes });
 
@@ -96,6 +96,11 @@ describe("with variables only", () => {
     expect(inDocs(SITES.keep)).toBe(false);
     expect(inDocs(null)).toBe(true);
     expect(resolveMode(DEFAULTS, page({ app: "sheets", isTop: false, site: SITES.tasks })).variablesOnly).toBe(true);
+  });
+  test("never applies to the apps launcher and the account menu", () => {
+    const bar = page({ isTop: false, site: null, isBar: true });
+    expect(resolveMode(DEFAULTS, bar).variablesOnly).toBe(false);
+    expect(resolveMode(settings({ variablesOnly: { docs: true } }), bar).variablesOnly).toBe(false);
   });
   test("does not touch the styles of a site without variables", () => {
     expect(recolorOf(SITES.keep)).toBeNull();
