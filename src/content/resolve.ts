@@ -43,11 +43,12 @@ export interface Look {
   css: string;
   /** SVG filters that those refer to, by id. */
   filters: Record<string, Filter>;
-  /** What to do with the page's own styles. */
-  recolor: Recolor;
+  /** What to do with the page's own styles, or null to leave them alone. */
+  recolor: Recolor | null;
 }
 
 const CONTENT_FILTER = "palette-content-filter";
+const unchanged: Recolor = (css) => css;
 
 /** What a mode that is on looks like. */
 export function buildLook(
@@ -64,13 +65,14 @@ export function buildLook(
     ? undefined
     : { light: buildScheme(settings, false), dark: buildScheme(settings, true) };
   const tokens = site?.variables === false ? null : buildTokens(palettes, forcedDark, schemes);
-  let byValue: Recolor;
-  if (forcedDark) byValue = darkRecolor(palettes, table);
+  let byValue: Recolor | null;
+  if (settings.variablesOnly) byValue = null;
+  else if (forcedDark) byValue = darkRecolor(palettes, table);
   else {
     const map = buildColorMap(palettes, table, site?.like);
     byValue = (css) => recolor(css, map);
-    if (site?.names) byValue = nameLayer(palettes, site.names, byValue);
   }
+  if (site?.names && !forcedDark) byValue = nameLayer(palettes, site.names, byValue ?? unchanged);
   return {
     css: [
       tokens?.css,
@@ -82,13 +84,13 @@ export function buildLook(
       ...(tinted && { [CONTENT_FILTER]: contentFilter(palettes, forcedDark) }),
       ...site?.filters?.(theme),
     },
-    recolor: tokens ? layer(tokens, byValue) : byValue,
+    recolor: tokens ? layer(tokens, byValue ?? unchanged) : byValue,
   };
 }
 
 /** Whether two settings make an app's page look different at rest. */
 export function looksDifferent(app: App, before: Settings, after: Settings): boolean {
-  const look = ({ apps, seed, variant, forceDark, tintContent }: Settings) =>
-    apps[app] ? JSON.stringify([seed, variant, !!forceDark[app], !!tintContent[app]]) : "off";
+  const look = ({ apps, seed, variant, variablesOnly, forceDark, tintContent }: Settings) =>
+    apps[app] ? JSON.stringify([seed, variant, variablesOnly, !!forceDark[app], !!tintContent[app]]) : "off";
   return look(before) !== look(after);
 }

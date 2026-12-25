@@ -16,6 +16,8 @@ export interface Settings {
   variant: Variant;
   /** Only read for sites with animations. */
   animations: boolean;
+  /** For debugging: leaves plain colors alone, to show what the variables cover by themselves. */
+  variablesOnly: boolean;
   apps: Record<App, boolean>;
   /** Only read for sites marked lightOnly. */
   forceDark: Partial<Record<App, boolean>>;
@@ -28,6 +30,7 @@ export const DEFAULTS: Settings = {
   followBrowser: false,
   variant: "tonal",
   animations: false,
+  variablesOnly: false,
   apps: Object.fromEntries(APPS.map((app) => [app, true])) as Record<App, boolean>,
   forceDark: {},
   tintContent: {},

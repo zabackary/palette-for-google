@@ -61,8 +61,31 @@ test("keeps the interface as white as a Docs document without pages", () => {
   for (const other of [css(false, true), css(true, false), css(true, true)]) expect(other).not.toContain(white);
 });
 
+describe("with variables only", () => {
+  const recolorOf = (site: Site, forcedDark = false) =>
+    buildLook(settings({ variablesOnly: true }), { on: true, forcedDark, tinted: false }, site, true).recolor;
+
+  test.each([false, true])("leaves plain colors alone, with forced dark %s", (forcedDark) => {
+    const plain = "color: #0b57d0; background: #fff;";
+    const recolor = recolorOf(SITES.docs, forcedDark)!;
+    expect(recolor(plain)).toBe(plain);
+    const themed = recolor(`--gm3-sys-color-primary: #0b57d0; ${plain}`);
+    expect(themed).not.toContain("--gm3-sys-color-primary: #0b57d0");
+    expect(themed).toContain(plain);
+  });
+  test("still themes variables by name", () => {
+    const themed = recolorOf(SITES.gemini)!("--gem-sys-color--primary: #0b57d0; color: #0b57d0;");
+    expect(themed).not.toContain("--gem-sys-color--primary: #0b57d0");
+    expect(themed).toContain(" color: #0b57d0;");
+  });
+  test("does not touch the styles of a site without variables", () => {
+    expect(recolorOf(SITES.keep)).toBeNull();
+  });
+});
+
 test("looksDifferent ignores what does not show at rest", () => {
   expect(looksDifferent("docs", DEFAULTS, settings({ animations: true }))).toBe(false);
   expect(looksDifferent("docs", DEFAULTS, settings({ forceDark: { sheets: true } }))).toBe(false);
   expect(looksDifferent("docs", DEFAULTS, settings({ seed: "#0061a4" }))).toBe(true);
+  expect(looksDifferent("docs", DEFAULTS, settings({ variablesOnly: true }))).toBe(true);
 });

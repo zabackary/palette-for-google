@@ -7,7 +7,7 @@ import { SITES } from "../src/sites";
 
 const palettes = buildPalettes(DEFAULTS);
 const look = (forcedDark = false) => buildLook(DEFAULTS, { on: true, forcedDark, tinted: false }, SITES.gemini, true);
-const { recolor } = look();
+const recolor = look().recolor!;
 /** A color with its tone in another palette. */
 const as = (palette: keyof Palettes, hex: string) => toneHex(palettes[palette], toHct(fromHex(hex)).tone);
 
