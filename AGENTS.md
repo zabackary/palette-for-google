@@ -31,6 +31,7 @@ When you may use the user's browser, the `dev-helper` extension lets you load a 
 - Create style elements for themed pages with `ownStyle()`, or `Themer` will recolor them. Copies of fetched stylesheets are the exception, as they are meant to be recolored.
 - `Themer` edits the page's own rules, so it has to keep each original for as long as its sheet can come back.
 - A site with variables of its own can say in `names` what each one means, as Gemini does. That beats listing colors, because one blue can be both a role and part of a logo's gradient.
+- A page's site can differ from its app. `appForUrl` says whose settings apply and `siteForUrl` whose styles, which for the editors' homepages is `editorHome`, a site that is no app.
 - Dark detection exists because many apps have a dark theme of their own and nothing says when it is on. Frames also need it to match the page around them.
 - A render that fails is deliberately not retried.
 - `chrome.storage.local` has a quota that settings and cached stylesheets share, so anything cached needs a limit.
