@@ -111,7 +111,16 @@ describe("with variables only", () => {
     expect(inDocs(null)).toBe(true);
     expect(resolveMode(DEFAULTS, page({ app: "sheets", isTop: false, site: SITES.tasks })).variablesOnly).toBe(true);
   });
-  test("never applies to the apps launcher and the account menu", () => {
+  test("has a setting of its own for sites that are no app", () => {
+    const pseudo = settings({ pseudoVariablesOnly: true, variablesOnly: { docs: false } });
+    const only = (state: Partial<PageState>) => resolveMode(pseudo, page(state)).variablesOnly;
+    expect(only({ site: editorHome })).toBe(true);
+    expect(only({ isTop: false, site: bar })).toBe(true);
+    expect(only({ app: null, isTop: false, site: bar })).toBe(true);
+    expect(only({})).toBe(false);
+    expect(only({ isTop: false, site: null })).toBe(false);
+  });
+  test("ignores the app around the apps launcher and the account menu", () => {
     const menu = page({ isTop: false, site: bar });
     expect(resolveMode(DEFAULTS, menu).variablesOnly).toBe(false);
     expect(resolveMode(settings({ variablesOnly: { docs: true } }), menu).variablesOnly).toBe(false);
@@ -122,9 +131,12 @@ describe("with variables only", () => {
 });
 
 test("looksDifferent ignores what does not show at rest", () => {
-  expect(looksDifferent("docs", DEFAULTS, settings({ animations: true }))).toBe(false);
-  expect(looksDifferent("docs", DEFAULTS, settings({ forceDark: { sheets: true } }))).toBe(false);
-  expect(looksDifferent("docs", DEFAULTS, settings({ seed: "#0061a4" }))).toBe(true);
-  expect(looksDifferent("docs", DEFAULTS, settings({ variablesOnly: { docs: false } }))).toBe(true);
-  expect(looksDifferent("docs", DEFAULTS, settings({ variablesOnly: { docs: true, sheets: true } }))).toBe(false);
+  expect(looksDifferent("docs", SITES.docs, DEFAULTS, settings({ animations: true }))).toBe(false);
+  expect(looksDifferent("docs", SITES.docs, DEFAULTS, settings({ forceDark: { sheets: true } }))).toBe(false);
+  expect(looksDifferent("docs", SITES.docs, DEFAULTS, settings({ seed: "#0061a4" }))).toBe(true);
+  expect(looksDifferent("docs", SITES.docs, DEFAULTS, settings({ variablesOnly: { docs: false } }))).toBe(true);
+  expect(looksDifferent("docs", SITES.docs, DEFAULTS, settings({ variablesOnly: { docs: true, sheets: true } }))).toBe(false);
+  const pseudo = settings({ pseudoVariablesOnly: true });
+  expect(looksDifferent("docs", SITES.docs, DEFAULTS, pseudo)).toBe(false);
+  expect(looksDifferent("docs", editorHome, DEFAULTS, pseudo)).toBe(true);
 });

@@ -63,7 +63,10 @@ function render() {
     $<HTMLInputElement>("variables-only").checked = usesVariablesOnly(settings, menuApp);
     $("reset-variables-only").dataset.unused = String(settings.variablesOnly[menuApp] === undefined);
   }
-  $("reset-all-variables-only").dataset.unused = String(!Object.keys(settings.variablesOnly).length);
+  $<HTMLInputElement>("pseudo-variables-only").checked = settings.pseudoVariablesOnly;
+  $("reset-all-variables-only").dataset.unused = String(
+    !Object.keys(settings.variablesOnly).length && !settings.pseudoVariablesOnly,
+  );
   for (const { id, name, apps } of GLOBAL) {
     const on = apps.filter((app) => settings[name][app]).length;
     const box = $<HTMLInputElement>(id);
@@ -93,7 +96,8 @@ $("reset-variables-only").onclick = () => {
   const { [menuApp!]: _, ...variablesOnly } = state.settings.variablesOnly;
   update({ variablesOnly });
 };
-$("reset-all-variables-only").onclick = () => update({ variablesOnly: {} });
+bind("pseudo-variables-only", update, ({ checked }) => ({ pseudoVariablesOnly: checked }));
+$("reset-all-variables-only").onclick = () => update({ variablesOnly: {}, pseudoVariablesOnly: false });
 const debugMenu = $("debug-menu");
 document.querySelector<HTMLElement>("h1 img")!.oncontextmenu = (event) => {
   event.preventDefault();

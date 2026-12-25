@@ -31,18 +31,25 @@ export interface Mode {
   variablesOnly: boolean;
 }
 
+/**
+ * This depends on whose styles they are, so a frame goes by its own site if it has one.
+ * Keep's panel in Docs, for example, has no variables to theme. The Google bar's menus and
+ * the editors' homepages are no app, so they share a setting of their own.
+ */
+function leavesPlainColors(settings: Settings, app: App | null, site: Site | null): boolean {
+  const styledBy = site ? APPS.find((name) => SITES[name] === site) : app;
+  if (styledBy) return usesVariablesOnly(settings, styledBy);
+  return !!site && settings.pseudoVariablesOnly;
+}
+
 export function resolveMode(settings: Settings, { app, site, isTop, nativelyLight, hostDark }: PageState): Mode {
   const on = !app || settings.apps[app];
   const wantsDark = isTop ? !!site?.lightOnly && !!app && !!settings.forceDark[app] : hostDark;
-  // This depends on whose styles they are, so a frame goes by its own site if it has one.
-  // Keep's panel in Docs, for example, has no variables to theme. The Google bar's menus and
-  // the editors' homepages are no app, so they always get their plain colors replaced.
-  const styledBy = site ? APPS.find((name) => SITES[name] === site) : app;
   return {
     on,
     forcedDark: on && nativelyLight && wantsDark,
     tinted: on && isTop && !!site?.content && !!app && !!settings.tintContent[app],
-    variablesOnly: !!styledBy && usesVariablesOnly(settings, styledBy),
+    variablesOnly: leavesPlainColors(settings, app, site),
   };
 }
 
@@ -96,12 +103,13 @@ export function buildLook(
   };
 }
 
-/** Whether two settings make an app's page look different at rest. */
-export function looksDifferent(app: App, before: Settings, after: Settings): boolean {
+/** Whether two settings make an app's page, which can have a site of its own, look different at rest. */
+export function looksDifferent(app: App, site: Site | null, before: Settings, after: Settings): boolean {
   const look = (settings: Settings) => {
     const { apps, seed, variant, forceDark, tintContent } = settings;
     if (!apps[app]) return "off";
-    return JSON.stringify([seed, variant, usesVariablesOnly(settings, app), !!forceDark[app], !!tintContent[app]]);
+    const plain = leavesPlainColors(settings, app, site);
+    return JSON.stringify([seed, variant, plain, !!forceDark[app], !!tintContent[app]]);
   };
   return look(before) !== look(after);
 }

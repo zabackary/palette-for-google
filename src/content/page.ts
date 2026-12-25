@@ -139,7 +139,7 @@ export class Page {
       this.render();
       if (document.readyState !== "loading") this.check();
     };
-    if (isTop && app && previous && looksDifferent(app, previous, settings)) await reveal(show);
+    if (isTop && app && previous && looksDifferent(app, this.site, previous, settings)) await reveal(show);
     else show();
   }
 
