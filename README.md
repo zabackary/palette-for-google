@@ -40,7 +40,7 @@ Click the extension's toolbar button while you're in one of the apps to change i
 
 - Color and style: choose a preset or any custom color, then one of four palette styles (Tonal, Vibrant, Expressive or Neutral). The generated theme applies to every app. In Firefox, you can also sync your color to your Firefox theme. Unfortunately, Chrome does not offer a way to programmatically watch the browser theme.
 - App enable/disable switch: turn the theme off for any app you'd rather leave alone.
-- Force dark theme: attempts to provide dark styles for Docs, Sheets, Slides, Vids, Classroom and Contacts, which don't have a dark theme of their own. These apps are modern enough that theme coverage is decent, but there might be some issues. I've tried to fix most of the ones I've found -- for the rest, report them on GitHub issues, please! For other apps, use the built-in appearance setting.
+- Force dark theme: attempts to provide dark styles for Docs, Sheets, Slides, Drawings, Vids, Classroom and Contacts, which don't have a dark theme of their own. These apps are modern enough that theme coverage is decent, but there might be some issues. I've tried to fix most of the ones I've found -- for the rest, report them on GitHub issues, please! For other apps, use the built-in appearance setting.
 - Match content to theme: blends the canvas to your background for Docs and Sheets using fancy SVG filters. It blends white pages and cells into the background. In dark theme, images may look inverted. Your files don't change, only how they look on your screen.
 - Add animations for legacy applications: adds ripples and menu animations that older apps like Docs are missing. This is something that has always bothered me.
 
