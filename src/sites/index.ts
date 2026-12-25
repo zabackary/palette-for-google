@@ -6,6 +6,7 @@ import { classroom } from "./classroom";
 import { contacts } from "./contacts";
 import { docs } from "./docs";
 import { drive } from "./drive";
+import { editorHome } from "./editor-home";
 import { gemini } from "./gemini";
 import { gmail } from "./gmail";
 import { keep } from "./keep";
@@ -45,11 +46,16 @@ export function appForUrl(href: string): App | null {
   return APPS.find((app) => isAt(SITES[app].at, url)) ?? null;
 }
 
-/** What themes an address: its app, or the Google bar for its menus. */
+/** Sites that are no app. An address can be at one and still belong to an app, whose settings then apply. */
+const INTERNAL = [editorHome, bar];
+
+/** What themes an address, which can differ from the app it belongs to. */
 export function siteForUrl(href: string): Site | null {
+  const url = new URL(href);
+  const internal = INTERNAL.find(({ at }) => isAt(at, url));
+  if (internal) return internal;
   const app = appForUrl(href);
-  if (app) return SITES[app];
-  return isAt(bar.at, new URL(href)) ? bar : null;
+  return app && SITES[app];
 }
 
 export function embedderForUrl(href: string): EmbedderName | null {

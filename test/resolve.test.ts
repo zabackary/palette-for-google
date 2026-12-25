@@ -3,6 +3,7 @@ import { type PageState, buildLook, looksDifferent, resolveMode } from "../src/c
 import { DEFAULTS, type Settings, usesVariablesOnly } from "../src/settings";
 import { APPS, SITES } from "../src/sites";
 import { bar } from "../src/sites/bar";
+import { editorHome } from "../src/sites/editor-home";
 import type { Site } from "../src/sites/site";
 
 const page = (state: Partial<PageState>): PageState => ({
@@ -30,6 +31,13 @@ describe("resolveMode", () => {
     const menu = page({ app: null, isTop: false, site: bar });
     expect(resolveMode(DEFAULTS, menu)).toEqual({ on: true, forcedDark: false, tinted: false, variablesOnly: false });
     expect(resolveMode(DEFAULTS, { ...menu, hostDark: true }).forcedDark).toBe(true);
+  });
+  test("has an editor's homepage follow the editor, except for what is about documents", () => {
+    const home = page({ site: editorHome });
+    const docs = settings({ ...forced, variablesOnly: { docs: true } });
+    expect(resolveMode(docs, home)).toEqual({ on: true, forcedDark: true, tinted: false, variablesOnly: false });
+    const off = { ...docs, apps: { ...DEFAULTS.apps, docs: false } };
+    expect(resolveMode(off, home)).toMatchObject({ on: false, forcedDark: false });
   });
   test("has frames follow the page around them", () => {
     const frame = page({ isTop: false, site: SITES.tasks });

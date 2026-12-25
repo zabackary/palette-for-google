@@ -35,8 +35,8 @@ export function resolveMode(settings: Settings, { app, site, isTop, nativelyLigh
   const on = !app || settings.apps[app];
   const wantsDark = isTop ? !!site?.lightOnly && !!app && !!settings.forceDark[app] : hostDark;
   // This depends on whose styles they are, so a frame goes by its own site if it has one.
-  // Keep's panel in Docs, for example, has no variables to theme. The Google bar has no
-  // settings, so its menus always get their plain colors replaced.
+  // Keep's panel in Docs, for example, has no variables to theme. The Google bar's menus and
+  // the editors' homepages are no app, so they always get their plain colors replaced.
   const styledBy = site ? APPS.find((name) => SITES[name] === site) : app;
   return {
     on,

@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { colorTable } from "../src/color/baseline";
 import { toHex } from "../src/color/rgb";
-import { APPS, type App, SITES, appForUrl, embedderForUrl, isShared } from "../src/sites";
+import { APPS, type App, SITES, appForUrl, embedderForUrl, isShared, siteForUrl } from "../src/sites";
+import { editorHome } from "../src/sites/editor-home";
 
 test.each<[string, App | null]>([
   ["https://drive.google.com/drive/my-drive", "drive"],
@@ -32,6 +33,23 @@ test.each<[string, App | null]>([
   ["https://example.com/", null],
   ["about:blank", null],
 ])("%s belongs to %s", (url, app) => expect(appForUrl(url)).toBe(app));
+
+test.each<[string, App]>([
+  ["document", "docs"],
+  ["spreadsheets", "sheets"],
+  ["presentation", "slides"],
+  ["videos", "vids"],
+])("the homepage at /%s belongs to %s but has its own site", (path, app) => {
+  const base = `https://docs.google.com/${path}`;
+  for (const home of ["", "/", "/u/0", "/u/0/", "/u/12/?tgif=d"]) {
+    expect(appForUrl(base + home)).toBe(app);
+    expect(siteForUrl(base + home)).toBe(editorHome);
+  }
+  for (const other of ["/d/1/edit", "/u/0/d/1/edit", "/create", "/u/0/create"]) {
+    expect(appForUrl(base + other)).toBe(app);
+    expect(siteForUrl(base + other)).toBe(SITES[app]);
+  }
+});
 
 describe.each(APPS)("colors of %s", (app) => {
   const { colors = {}, like = [] } = SITES[app];
