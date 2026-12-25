@@ -9,6 +9,7 @@ const PATHS = /^\/(webhp|search|imghp|preferences)?$/;
 export const search: Site = {
   name: "Search",
   at: [{ host: "www.google.com", path: PATHS }],
+  googleTones: true,
   colors: {
     // Links in dark theme come first.
     primary: `

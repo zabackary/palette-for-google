@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { type PageState, buildLook, looksDifferent, resolveMode } from "../src/content/resolve";
 import { DEFAULTS, type Settings } from "../src/settings";
 import { SITES } from "../src/sites";
+import type { Site } from "../src/sites/site";
 
 const page = (state: Partial<PageState>): PageState => ({
   app: "docs", site: SITES.docs, isTop: true, nativelyLight: true, hostDark: false, ...state,
@@ -41,6 +42,23 @@ test("buildLook adds only what the mode needs", () => {
   expect(Object.keys(full.filters)).toEqual(["palette-content-filter"]);
   const byValue = buildLook(DEFAULTS, { on: true, forcedDark: false, tinted: false }, SITES.keep, true);
   expect(byValue.css).not.toContain("--gm3-sys-color-primary:");
+});
+
+test("buildLook takes tones from the library, or from Google's baseline where a site says so", () => {
+  const surface = (site: Site) =>
+    buildLook(DEFAULTS, { on: true, forcedDark: false, tinted: false }, site, true).css.match(
+      /--gm3-sys-color-surface:([^;]+)/,
+    )![1];
+  expect(surface(SITES.search)).toBe("rgb(255,255,255)");
+  expect(surface(SITES.drive)).not.toBe("rgb(255,255,255)");
+});
+
+test("keeps the interface as white as a Docs document without pages", () => {
+  const css = (forcedDark: boolean, tinted: boolean) =>
+    buildLook(DEFAULTS, { on: true, forcedDark, tinted }, SITES.docs, true).css;
+  const white = "--gm3-sys-color-surface: #fff";
+  expect(css(false, false)).toContain(white);
+  for (const other of [css(false, true), css(true, false), css(true, true)]) expect(other).not.toContain(white);
 });
 
 test("looksDifferent ignores what does not show at rest", () => {

@@ -1,6 +1,6 @@
-import type { Hct, TonalPalette } from "@material/material-color-utilities";
+import type { DynamicScheme, Hct, TonalPalette } from "@material/material-color-utilities";
 import type { PaletteName } from "../color/baseline";
-import type { Palettes } from "../color/palette";
+import { type Palettes, roleColor } from "../color/palette";
 import { findColor, fromHex, pack, toHct, toneOf, unpack } from "../color/rgb";
 
 // Google's system color variables, --gm3-sys-color-*. Most rules read them with a
@@ -8,6 +8,10 @@ import { findColor, fromHex, pack, toHct, toneOf, unpack } from "../color/rgb";
 // light baseline, even in apps that are dark. A dark app, or a dark part of a light
 // one, redefines the variables instead. So it is enough to define the light scheme
 // at the root and to put themed values into the page's own definitions.
+//
+// The baseline below tells Google's colors from an app's own. Its light surfaces are up
+// to two tones paler than those of the library's roles. Most apps get the library's, and
+// those that mix variables with plain colors keep the baseline's, so that the two match.
 
 type Source = PaletteName | "error";
 type Role = [palette: Source, light: string, dark: string];
@@ -102,15 +106,22 @@ export interface Tokens {
   define(css: string, scheme?: Scheme | null): string;
 }
 
-export function buildTokens(palettes: Palettes, error: TonalPalette, forcedDark: boolean): Tokens {
+/** Takes colors from the schemes' roles, or without schemes, from the baseline's tones. */
+export function buildTokens(
+  palettes: Palettes,
+  error: TonalPalette,
+  forcedDark: boolean,
+  schemes?: Record<Scheme, DynamicScheme>,
+): Tokens {
   const roles = new Map(
     Object.entries(ROLES).map(([name, [source, light, dark]]) => {
       const palette = source === "error" ? error : palettes[source];
       const [lightHct, darkHct] = [light, dark].map((hex) => toHct(fromHex(hex)));
-      const at = (tone: number) => toneOf(palette, tone);
-      const forced = FORCED_FIXED.find(([pattern]) => pattern.test(name))?.[1] ?? darkHct.tone;
-      const themedDark = at(forcedDark ? forced : darkHct.tone);
-      return [name, { lightHct, darkHct, light: forcedDark ? themedDark : at(lightHct.tone), dark: themedDark }];
+      const themed = (scheme: Scheme) =>
+        schemes ? roleColor(schemes[scheme], name) : toneOf(palette, (scheme === "light" ? lightHct : darkHct).tone);
+      const forced = forcedDark && FORCED_FIXED.find(([pattern]) => pattern.test(name))?.[1];
+      const themedDark = forced ? toneOf(palette, forced) : themed("dark");
+      return [name, { lightHct, darkHct, light: forcedDark ? themedDark : themed("light"), dark: themedDark }];
     }),
   );
   const write = (rgb: number, triplet: boolean) => (triplet ? `${unpack(rgb)}` : `rgb(${unpack(rgb)})`);

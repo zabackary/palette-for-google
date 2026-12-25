@@ -55,6 +55,11 @@ export interface Site {
    * them undefined and only replaces colors by value.
    */
   variables?: boolean;
+  /**
+   * Gives the variables the tones of Google's baseline instead of the library's, to
+   * match the plain colors around them. For sites that use few variables.
+   */
+  googleTones?: boolean;
   /** Hex colors used here besides the shared baseline, by the palette to take them from. */
   colors?: Partial<Record<PaletteName, string>>;
   /** Hex colors that take the place of another one, which sets their tone. */

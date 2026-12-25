@@ -9,7 +9,7 @@ const STYLE_PREVIEW = '.goog-submenu .goog-menuitem-label[style*="font-family"][
 // document's background color, which is any color people like. A filter there would
 // reach everything inside, so this puts the same color on a layer of its own.
 const PAGELESS = ".docs-body-pageless .kix-appview-editor";
-const pageless = ({ palettes, forcedDark }: Theme) => {
+const pagelessTinted = ({ palettes, forcedDark }: Theme) => {
   const surface = toneHex(palettes.neutral, forcedDark ? 6 : 98);
   return `
   ${PAGELESS} { isolation: isolate; }
@@ -20,10 +20,11 @@ const pageless = ({ palettes, forcedDark }: Theme) => {
     background-color: inherit;
     pointer-events: none;
   }
-  ${PAGELESS}::-webkit-scrollbar, ${PAGELESS}::-webkit-scrollbar-track { background-color: ${surface} !important; }
-  /* The rest of the interface is meant to be as white as the document. */
-  body.docs-body-pageless { --gm3-sys-color-surface: ${surface}; }`;
+  ${PAGELESS}::-webkit-scrollbar, ${PAGELESS}::-webkit-scrollbar-track { background-color: ${surface} !important; }`;
 };
+// The interface around it is meant to be as white as the document. Tinted, both are the
+// surface color already.
+const PAGELESS_WHITE = "body.docs-body-pageless { --gm3-sys-color-surface: #fff; }";
 
 export const docs: Site = {
   name: "Docs",
@@ -35,7 +36,7 @@ export const docs: Site = {
   content: `.kix-canvas-tile-content, .kix-cursor-caret, ${PAGELESS}::before, ${STYLE_PREVIEW}`,
   styles: (theme) => `
   ${editorStyles(theme)}
-  ${theme.tinted ? pageless(theme) : ""}
+  ${theme.tinted ? pagelessTinted(theme) : theme.forcedDark ? "" : PAGELESS_WHITE}
   ${
     theme.forcedDark && !theme.tinted
       ? `${STYLE_PREVIEW} {

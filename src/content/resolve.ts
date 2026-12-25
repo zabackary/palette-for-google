@@ -1,5 +1,5 @@
 import { colorTable } from "../color/baseline";
-import { ERROR_PALETTE, buildColorMap, buildPalettes, recolor } from "../color/palette";
+import { ERROR_PALETTE, buildColorMap, buildPalettes, buildScheme, recolor } from "../color/palette";
 import type { Settings } from "../settings";
 import type { App } from "../sites";
 import type { Site, Theme } from "../sites/site";
@@ -59,7 +59,10 @@ export function buildLook(
   const palettes = buildPalettes(settings);
   const theme: Theme = { palettes, forcedDark, tinted };
   const table = colorTable(site?.colors);
-  const tokens = site?.variables === false ? null : buildTokens(palettes, ERROR_PALETTE, forcedDark);
+  const schemes = site?.googleTones
+    ? undefined
+    : { light: buildScheme(settings, false), dark: buildScheme(settings, true) };
+  const tokens = site?.variables === false ? null : buildTokens(palettes, ERROR_PALETTE, forcedDark, schemes);
   let byValue: Recolor;
   if (forcedDark) byValue = darkRecolor(palettes, table);
   else {

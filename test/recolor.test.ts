@@ -2,11 +2,12 @@ import { Hct } from "@material/material-color-utilities";
 import { describe, expect, test } from "vitest";
 import { colorTable } from "../src/color/baseline";
 import { darkRecolor } from "../src/content/dark";
-import { ERROR_PALETTE, buildColorMap, buildPalettes, recolor } from "../src/color/palette";
-import { toneHex } from "../src/color/rgb";
+import { ERROR_PALETTE, buildColorMap, buildPalettes, buildScheme, recolor, roleColor } from "../src/color/palette";
+import { toHex, toneHex } from "../src/color/rgb";
 import { buildTokens, layer } from "../src/content/tokens";
 
-const palettes = buildPalettes({ seed: "#6750a4", variant: "tonal" });
+const choice = { seed: "#6750a4", variant: "tonal" } as const;
+const palettes = buildPalettes(choice);
 const table = colorTable();
 /** That of 0b57d0, the primary color of the light baseline. */
 const BLUE_TONE = Hct.fromInt(0xff0b57d0).tone;
@@ -119,5 +120,39 @@ describe("layer", () => {
     expect(themed("color: var(--gm3-sys-color-primary, #0b57d0); fill: #0b57d0")).toBe(
       `color: var(--gm3-sys-color-primary, #0b57d0); fill: ${toneHex(palettes.primary, BLUE_TONE)}`,
     );
+  });
+});
+
+describe("tokens from the library's roles", () => {
+  const schemes = { light: buildScheme(choice, false), dark: buildScheme(choice, true) };
+  const tokens = buildTokens(palettes, ERROR_PALETTE, false, schemes);
+  const forced = buildTokens(palettes, ERROR_PALETTE, true, schemes);
+  const written = (hex: string) => `rgb(${channels(hex, ",")})`;
+  const role = (scheme: "light" | "dark", name: string) => written(toHex(roleColor(schemes[scheme], name)));
+  const declared = (css: string) =>
+    [...css.matchAll(/--gm3-sys-color-([a-z-]+?):(rgb\([^)]*\))/g)].map(([, name, color]) => [name, color]);
+
+  test("declares every role as the library has it", () => {
+    expect(declared(tokens.css).length).toBeGreaterThan(40);
+    for (const [name, color] of declared(tokens.css)) expect([name, color]).toEqual([name, role("light", name)]);
+    expect(tokens.css).toContain(`--gm3-sys-color-surface:${written(toneHex(palettes.neutral, 98))}`);
+  });
+  test("uses the dark scheme when forced, except that fixed colors turn dark", () => {
+    for (const [name, color] of declared(forced.css)) {
+      if (!name.includes("fixed")) expect([name, color]).toEqual([name, role("dark", name)]);
+    }
+    expect(forced.css).toContain(`--gm3-sys-color-primary-fixed:${written(toneHex(palettes.primary, 30))}`);
+  });
+  test("themes a page's own definitions by their scheme", () => {
+    const define = (value: string) => tokens.define(`--gm3-sys-color-surface: ${value}`);
+    expect(define("#fff")).toBe(`--gm3-sys-color-surface: ${role("light", "surface")}`);
+    expect(define("#131314")).toBe(`--gm3-sys-color-surface: ${role("dark", "surface")}`);
+    expect(define("#ff0000")).toBe("--gm3-sys-color-surface: #ff0000");
+  });
+  test("keeps our red for errors", () => {
+    expect(role("light", "error")).toBe(written(toneHex(ERROR_PALETTE, 40)));
+  });
+  test("rejects roles that the library lacks", () => {
+    expect(() => roleColor(schemes.light, "surface-tinted")).toThrow("surface-tinted");
   });
 });
