@@ -8,6 +8,7 @@ locate().then((place) => {
 if (isTop) {
   const app = appForUrl(location.href);
   const embedder = embedderForUrl(location.href);
-  if (app) answerFrames(app);
-  else if (embedder) reportOnly(embedder);
+  const host = app ?? embedder;
+  if (host) answerFrames(host);
+  if (!app && embedder) reportOnly(embedder);
 }

@@ -1,4 +1,5 @@
 import { account } from "./account";
+import { bar } from "./bar";
 import { calendar } from "./calendar";
 import { chat } from "./chat";
 import { classroom } from "./classroom";
@@ -36,10 +37,19 @@ type EmbedderName = keyof typeof embedders;
 const EMBEDDERS: Record<EmbedderName, Embedder> = embedders;
 /** What can have frames in it that match its theme. */
 export type Host = App | EmbedderName;
+export const isApp = (host: unknown): host is App => APPS.includes(host as App);
+export const isHost = (host: unknown): host is Host => isApp(host) || Object.keys(embedders).includes(host as string);
 
 export function appForUrl(href: string): App | null {
   const url = new URL(href);
   return APPS.find((app) => isAt(SITES[app].at, url)) ?? null;
+}
+
+/** What themes an address: its app, or the Google bar for its menus. */
+export function siteForUrl(href: string): Site | null {
+  const app = appForUrl(href);
+  if (app) return SITES[app];
+  return isAt(bar.at, new URL(href)) ? bar : null;
 }
 
 export function embedderForUrl(href: string): EmbedderName | null {

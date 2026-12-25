@@ -2,8 +2,8 @@ import { type Message, markPage } from "../contracts";
 import {
   type Settings, changesHostDark, changesSettings, loadHostDark, loadSettings, saveHostDark,
 } from "../settings";
-import { type Host, SITES, appForUrl } from "../sites";
-import { barAnimations, barFrameAnimations, isBarFrame } from "../sites/bar";
+import { type Host, siteForUrl } from "../sites";
+import { barAnimations } from "../sites/bar";
 import type { Animations, Site } from "../sites/site";
 import { animate } from "./animations";
 import { type PageCache, addSheet, loadCache, saveCache } from "./cache";
@@ -52,7 +52,6 @@ const FRAME_DELAY_MS = 60;
 export class Page {
   /** In a frame, the place is the app around it, and the frame may belong to another. */
   private site: Site | null;
-  private isBar = !isTop && isBarFrame(new URL(location.href));
   private cacheKey: string;
   private cache: PageCache = { sheets: {} };
   private themer: Themer;
@@ -72,11 +71,10 @@ export class Page {
   private applying = Promise.resolve();
 
   constructor(private place: Place) {
-    const own = appForUrl(location.href);
-    this.site = own && SITES[own];
+    this.site = siteForUrl(location.href);
     this.nativelyLight = this.lightOnly;
     // A frame can look different depending on the app around it.
-    this.cacheKey = isTop ? place.app : `${place.host}/${location.hostname}`;
+    this.cacheKey = isTop ? place.host : `${place.host}/${location.hostname}`;
     this.themer = new Themer(
       (url) => this.cache.sheets[url],
       (url, css) => this.remember({ sheets: addSheet(this.cache.sheets, url, css) }),
@@ -84,7 +82,6 @@ export class Page {
     );
     if (this.site?.animations) this.animations.push(this.site.animations);
     if (isTop) this.animations.push(barAnimations);
-    else if (this.isBar) this.animations.push(barFrameAnimations);
   }
 
   private get lightOnly() {
@@ -142,14 +139,14 @@ export class Page {
       this.render();
       if (document.readyState !== "loading") this.check();
     };
-    if (isTop && previous && looksDifferent(app, previous, settings)) await reveal(show);
+    if (isTop && app && previous && looksDifferent(app, previous, settings)) await reveal(show);
     else show();
   }
 
   private render() {
-    const { settings, site, isBar, nativelyLight, hostDark } = this;
+    const { settings, site, nativelyLight, hostDark } = this;
     if (!settings) return;
-    this.mode = resolveMode(settings, { app: this.place.app, site, isTop, isBar, nativelyLight, hostDark });
+    this.mode = resolveMode(settings, { app: this.place.app, site, isTop, nativelyLight, hostDark });
     const { on, forcedDark, tinted } = this.mode;
     const root = document.documentElement;
     markPage(root, forcedDark ? "dark" : on ? "on" : "off", tinted);

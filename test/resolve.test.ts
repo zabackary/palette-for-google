@@ -2,10 +2,11 @@ import { describe, expect, test } from "vitest";
 import { type PageState, buildLook, looksDifferent, resolveMode } from "../src/content/resolve";
 import { DEFAULTS, type Settings, usesVariablesOnly } from "../src/settings";
 import { APPS, SITES } from "../src/sites";
+import { bar } from "../src/sites/bar";
 import type { Site } from "../src/sites/site";
 
 const page = (state: Partial<PageState>): PageState => ({
-  app: "docs", site: SITES.docs, isTop: true, isBar: false, nativelyLight: true, hostDark: false, ...state,
+  app: "docs", site: SITES.docs, isTop: true, nativelyLight: true, hostDark: false, ...state,
 });
 const settings = (changes: Partial<Settings>): Settings => ({ ...DEFAULTS, ...changes });
 
@@ -24,6 +25,11 @@ describe("resolveMode", () => {
   });
   test("never darkens what is dark already", () => {
     expect(resolveMode(forced, page({ nativelyLight: false })).forcedDark).toBe(false);
+  });
+  test("themes the Google bar in a page that is no app, to match it", () => {
+    const menu = page({ app: null, isTop: false, site: bar });
+    expect(resolveMode(DEFAULTS, menu)).toEqual({ on: true, forcedDark: false, tinted: false, variablesOnly: false });
+    expect(resolveMode(DEFAULTS, { ...menu, hostDark: true }).forcedDark).toBe(true);
   });
   test("has frames follow the page around them", () => {
     const frame = page({ isTop: false, site: SITES.tasks });
@@ -98,9 +104,9 @@ describe("with variables only", () => {
     expect(resolveMode(DEFAULTS, page({ app: "sheets", isTop: false, site: SITES.tasks })).variablesOnly).toBe(true);
   });
   test("never applies to the apps launcher and the account menu", () => {
-    const bar = page({ isTop: false, site: null, isBar: true });
-    expect(resolveMode(DEFAULTS, bar).variablesOnly).toBe(false);
-    expect(resolveMode(settings({ variablesOnly: { docs: true } }), bar).variablesOnly).toBe(false);
+    const menu = page({ isTop: false, site: bar });
+    expect(resolveMode(DEFAULTS, menu).variablesOnly).toBe(false);
+    expect(resolveMode(settings({ variablesOnly: { docs: true } }), menu).variablesOnly).toBe(false);
   });
   test("does not touch the styles of a site without variables", () => {
     expect(recolorOf(SITES.keep)).toBeNull();

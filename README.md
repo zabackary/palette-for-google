@@ -106,7 +106,7 @@ For `pnpm run dev` to reload Chrome, also load the `dev-helper` folder as an unp
 
 `pnpm run dev` only reloads Chrome. In Firefox, reload the extension from `about:debugging` after a build.
 
-Each app has its own file in `src/sites`, with its addresses (`at`), any extra colors, its CSS fixes and any frames to leave alone (`skipsFrame`). To add one, write a file that exports a `Site` (see `src/sites/site.ts`) and list it in `src/sites/index.ts`. Pages that only embed themed apps, like Gmail, are an `Embedder` instead. The color math is in `src/color`, and the code that applies it to pages is in `src/content`. The version number comes from `package.json`. Because this is vibe coded, I'm pretty sure the app is not very well refactored, so I would recommend just asking an AI agent to implement it for you instead of touching it by hand.
+Each app has its own file in `src/sites`, with its addresses (`at`), any extra colors, its CSS fixes and any frames to leave alone (`skipsFrame`). To add one, write a file that exports a `Site` (see `src/sites/site.ts`) and list it in `src/sites/index.ts`. Pages that only embed themed apps, like Gmail, are an `Embedder` instead. The apps launcher and account menu have a `Site` too, in `src/sites/bar.ts`, but as they aren't an app, it isn't in the list. The color math is in `src/color`, and the code that applies it to pages is in `src/content`. The version number comes from `package.json`. Because this is vibe coded, I'm pretty sure the app is not very well refactored, so I would recommend just asking an AI agent to implement it for you instead of touching it by hand.
 
 ## Credits
 

@@ -13,11 +13,10 @@ import { buildTokens, layer } from "./tokens";
 
 /** What is known about a page. The site is its own, which in a frame can differ from the app around it. */
 export interface PageState {
-  app: App;
+  /** Whose settings apply. Null for the Google bar's menus in a page that is no app, such as Gmail. */
+  app: App | null;
   site: Site | null;
   isTop: boolean;
-  /** It is the apps launcher or the account menu, which any app can show. */
-  isBar: boolean;
   /** The page is light by itself, as far as we know. */
   nativelyLight: boolean;
   /** The page around this frame is dark. */
@@ -32,19 +31,18 @@ export interface Mode {
   variablesOnly: boolean;
 }
 
-export function resolveMode(settings: Settings, page: PageState): Mode {
-  const { app, site, isTop, isBar, nativelyLight, hostDark } = page;
-  const on = settings.apps[app];
-  const wantsDark = isTop ? !!site?.lightOnly && !!settings.forceDark[app] : hostDark;
-  // This depends on whose styles they are, so a frame goes by its own app if it has one.
-  // Keep's panel in Docs, for example, has no variables to theme.
-  const styledBy = APPS.find((name) => SITES[name] === site) ?? app;
+export function resolveMode(settings: Settings, { app, site, isTop, nativelyLight, hostDark }: PageState): Mode {
+  const on = !app || settings.apps[app];
+  const wantsDark = isTop ? !!site?.lightOnly && !!app && !!settings.forceDark[app] : hostDark;
+  // This depends on whose styles they are, so a frame goes by its own site if it has one.
+  // Keep's panel in Docs, for example, has no variables to theme. The Google bar has no
+  // settings, so its menus always get their plain colors replaced.
+  const styledBy = site ? APPS.find((name) => SITES[name] === site) : app;
   return {
     on,
     forcedDark: on && nativelyLight && wantsDark,
-    tinted: on && isTop && !!site?.content && !!settings.tintContent[app],
-    // The bar's menus need their plain colors replaced, whatever the app around them does.
-    variablesOnly: !isBar && usesVariablesOnly(settings, styledBy),
+    tinted: on && isTop && !!site?.content && !!app && !!settings.tintContent[app],
+    variablesOnly: !!styledBy && usesVariablesOnly(settings, styledBy),
   };
 }
 
