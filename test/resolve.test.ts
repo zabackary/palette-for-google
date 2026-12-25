@@ -40,7 +40,7 @@ describe("resolveMode", () => {
   });
   test("has frames follow the page around them", () => {
     const frame = page({ isTop: false, site: SITES.tasks });
-    expect(resolveMode(forced, frame)).toEqual({ on: true, forcedDark: false, tinted: false, variablesOnly: true });
+    expect(resolveMode(forced, frame)).toEqual({ on: true, forcedDark: false, tinted: false, variablesOnly: false });
     expect(resolveMode(settings({}), { ...frame, hostDark: true }).forcedDark).toBe(true);
   });
 });
@@ -93,7 +93,7 @@ describe("with variables only", () => {
   });
   test("is the default for some apps, which settings can change", () => {
     const on = (changes: Partial<Settings>) => APPS.filter((app) => usesVariablesOnly(settings(changes), app));
-    const defaults = ["drive", "calendar", "docs", "slides", "vids", "tasks"];
+    const defaults = ["drive", "calendar", "docs", "slides", "drawings", "vids"];
     expect(on({})).toEqual(defaults);
     expect(on({ variablesOnly: { drive: false, search: true } })).toEqual([...defaults.slice(1), "search"]);
   });
@@ -108,7 +108,7 @@ describe("with variables only", () => {
     const inDocs = (site: Site | null) => resolveMode(DEFAULTS, page({ isTop: false, site })).variablesOnly;
     expect(inDocs(SITES.keep)).toBe(false);
     expect(inDocs(null)).toBe(true);
-    expect(resolveMode(DEFAULTS, page({ app: "sheets", isTop: false, site: SITES.tasks })).variablesOnly).toBe(true);
+    expect(resolveMode(DEFAULTS, page({ app: "sheets", isTop: false, site: SITES.drive })).variablesOnly).toBe(true);
   });
   test("has a setting of its own for sites that are no app", () => {
     const pseudo = settings({ pseudoVariablesOnly: true, variablesOnly: { docs: false } });
