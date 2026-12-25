@@ -22,8 +22,24 @@ const schemes: Record<Variant, new (hct: Hct, dark: boolean, contrast: number) =
 export type ColorMap = Map<number, number>;
 export type Palettes = Record<PaletteName, TonalPalette>;
 
-export function buildPalettes({ seed, variant }: Pick<Settings, "seed" | "variant">): Palettes {
-  const scheme = new schemes[variant](Hct.fromInt(argbFromHex(seed)), false, 0);
+type Choice = Pick<Settings, "seed" | "variant">;
+
+export function buildScheme({ seed, variant }: Choice, dark: boolean): DynamicScheme {
+  const scheme = new schemes[variant](Hct.fromInt(argbFromHex(seed)), dark, 0);
+  scheme.errorPalette = ERROR_PALETTE;
+  return scheme;
+}
+
+/** The color of a role as CSS names it, such as "on-surface". */
+export function roleColor(scheme: DynamicScheme, role: string): number {
+  const getter = role.replace(/-(.)/g, (_, letter: string) => letter.toUpperCase());
+  const argb = scheme[getter as keyof DynamicScheme];
+  if (typeof argb !== "number") throw new Error(`No such role: ${role}`);
+  return argb & 0xffffff;
+}
+
+export function buildPalettes(choice: Choice): Palettes {
+  const scheme = buildScheme(choice, false);
   return {
     primary: scheme.primaryPalette,
     secondary: scheme.secondaryPalette,

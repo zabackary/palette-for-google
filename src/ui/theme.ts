@@ -1,5 +1,5 @@
-import { type Palettes, buildPalettes } from "../color/palette";
-import { toneHex } from "../color/rgb";
+import { buildScheme, roleColor } from "../color/palette";
+import { toHex } from "../color/rgb";
 import { HAS_THEME } from "../browser-theme";
 import { type Settings, VARIANTS, type Variant } from "../settings";
 
@@ -18,22 +18,13 @@ export const MORE_SWATCHES: Swatches = {
 
 export const dark = matchMedia("(prefers-color-scheme: dark)");
 
-const ROLES: Record<string, [palette: keyof Palettes, light: number, dark: number]> = {
-  "surface": ["neutral", 98, 6],
-  "surface-container": ["neutral", 94, 17],
-  "on-surface": ["neutral", 12, 90],
-  "on-surface-variant": ["neutralVariant", 29, 80],
-  "primary": ["primary", 40, 80],
-  "on-primary": ["primary", 100, 20],
-  "primary-container": ["primary", 90, 30],
-  "outline": ["neutralVariant", 49, 60],
-  "outline-variant": ["neutralVariant", 80, 30],
-  "secondary-container": ["secondary", 90, 29],
-  "on-secondary-container": ["secondary", 10, 90],
-};
+const ROLES = [
+  "surface", "surface-container", "on-surface", "on-surface-variant", "primary", "on-primary",
+  "primary-container", "outline", "outline-variant", "secondary-container", "on-secondary-container",
+];
 
 /** Each role's variable, and the same for pictures of a light and a dark page, whatever the system uses. */
-const VARIABLES = Object.keys(ROLES).flatMap((role) => [`--${role}`, `--light-${role}`, `--dark-${role}`]);
+const VARIABLES = ROLES.flatMap((role) => [`--${role}`, `--light-${role}`, `--dark-${role}`]);
 // Only variables that are known to be colors can fade.
 for (const name of VARIABLES) {
   CSS.registerProperty({ name, syntax: "<color>", inherits: true, initialValue: "transparent" });
@@ -46,15 +37,16 @@ let painted = false;
  * role. Later changes fade, all at once because it is the variables that do.
  */
 export function paint(settings: Settings) {
-  const palettes = buildPalettes(settings);
+  const schemes = [false, true].map((isDark) => buildScheme(settings, isDark));
   const { style } = document.documentElement;
   if (painted && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     style.transition = VARIABLES.map((name) => `${name} 400ms ease`).join(", ");
   }
-  for (const [role, [name, light, darkTone]] of Object.entries(ROLES)) {
-    style.setProperty(`--${role}`, toneHex(palettes[name], dark.matches ? darkTone : light));
-    style.setProperty(`--light-${role}`, toneHex(palettes[name], light));
-    style.setProperty(`--dark-${role}`, toneHex(palettes[name], darkTone));
+  for (const role of ROLES) {
+    const [inLight, inDark] = schemes.map((scheme) => toHex(roleColor(scheme, role)));
+    style.setProperty(`--${role}`, dark.matches ? inDark : inLight);
+    style.setProperty(`--light-${role}`, inLight);
+    style.setProperty(`--dark-${role}`, inDark);
   }
   if (painted) return;
   // Settles the first colors, which would otherwise count as a change too.
