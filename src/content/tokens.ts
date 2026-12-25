@@ -1,6 +1,7 @@
 import type { DynamicScheme, Hct } from "@material/material-color-utilities";
 import { type Palettes, roleColor } from "../color/palette";
 import { findColor, pack, toHct, toneOf, unpack } from "../color/rgb";
+import { hiding } from "./hiding";
 
 // Google's system color variables, --gm3-sys-color-*. Most rules read them with a
 // fallback, "var(--gm3-sys-color-surface, #fff)", and that fallback is always the
@@ -182,17 +183,15 @@ const OWN_DEFINITION = /--(?:gm3-sys-color|dt)-[a-z-]+\s*:\s*[^;{}]+/g;
 export function layer(tokens: Tokens, byValue: (css: string) => string): (css: string) => string {
   return (css) => {
     if (!css.includes("--gm3-sys-color-") && !css.includes("--dt-")) return byValue(css);
-    const hidden: string[] = [];
-    const hide = (text: string) => `--palette-hidden-${hidden.push(text) - 1}-`;
     const scheme = fullScheme(css);
-    const defined = css.replace(OWN_DEFINITION, (definition) => {
-      const themed = tokens.define(definition, scheme);
-      // Values that match no role, such as custom colors of a small part, are byValue's.
-      return themed === definition ? definition : hide(themed);
-    });
-    return byValue(defined.replace(KNOWN_FALLBACK, hide)).replace(
-      /--palette-hidden-(\d+)-/g,
-      (_, i) => hidden[+i],
+    return hiding(css, byValue, (hide) =>
+      css
+        .replace(OWN_DEFINITION, (definition) => {
+          const themed = tokens.define(definition, scheme);
+          // Values that match no role, such as custom colors of a small part, are byValue's.
+          return themed === definition ? definition : hide(themed);
+        })
+        .replace(KNOWN_FALLBACK, hide),
     );
   };
 }
