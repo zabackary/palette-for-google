@@ -1,5 +1,4 @@
-import type { DynamicScheme, Hct, TonalPalette } from "@material/material-color-utilities";
-import type { PaletteName } from "../color/baseline";
+import type { DynamicScheme, Hct } from "@material/material-color-utilities";
 import { type Palettes, roleColor } from "../color/palette";
 import { findColor, fromHex, pack, toHct, toneOf, unpack } from "../color/rgb";
 
@@ -13,8 +12,7 @@ import { findColor, fromHex, pack, toHct, toneOf, unpack } from "../color/rgb";
 // to two tones paler than those of the library's roles. Most apps get the library's, and
 // those that mix variables with plain colors keep the baseline's, so that the two match.
 
-type Source = PaletteName | "error";
-type Role = [palette: Source, light: string, dark: string];
+type Role = [palette: keyof Palettes, light: string, dark: string];
 
 const ROLES: Record<string, Role> = {};
 const list = `
@@ -44,7 +42,7 @@ const list = `
   on-tertiary-fixed: tertiary 072711 072711 | on-tertiary-fixed-variant: tertiary 0f5223 0f5223`;
 for (const entry of list.trim().split(/[|\n]/)) {
   const [name, palette, light, dark] = entry.trim().split(/:?\s+/);
-  ROLES[name] = [palette as Source, light, dark];
+  ROLES[name] = [palette as keyof Palettes, light, dark];
 }
 
 // Forced dark has no dark text to put on a color that stays light, as its rules
@@ -109,13 +107,12 @@ export interface Tokens {
 /** Takes colors from the schemes' roles, or without schemes, from the baseline's tones. */
 export function buildTokens(
   palettes: Palettes,
-  error: TonalPalette,
   forcedDark: boolean,
   schemes?: Record<Scheme, DynamicScheme>,
 ): Tokens {
   const roles = new Map(
     Object.entries(ROLES).map(([name, [source, light, dark]]) => {
-      const palette = source === "error" ? error : palettes[source];
+      const palette = palettes[source];
       const [lightHct, darkHct] = [light, dark].map((hex) => toHct(fromHex(hex)));
       const themed = (scheme: Scheme) =>
         schemes ? roleColor(schemes[scheme], name) : toneOf(palette, (scheme === "light" ? lightHct : darkHct).tone);

@@ -1,5 +1,5 @@
-import type { ColorTable, PaletteName } from "../color/baseline";
-import { type Palettes, ERROR_PALETTE } from "../color/palette";
+import type { ColorTable } from "../color/baseline";
+import type { Palettes } from "../color/palette";
 import { fromHex, replaceColors, replaceTriplets, toHct, toneHex, toneOf, unpack } from "../color/rgb";
 
 // Forces a dark theme on apps that only ship a light one, by moving each color
@@ -42,7 +42,7 @@ export function darkRecolor(palettes: Palettes, table: ColorTable): (css: string
     let result = cache.get(key);
     if (result !== undefined) return result;
     const channels = unpack(rgb);
-    let name: PaletteName | "error" | undefined = table.get(rgb);
+    let name: keyof Palettes | undefined = table.get(rgb);
     if (!name && ERROR.has(rgb)) name = "error";
     if (!name && Math.max(...channels) - Math.min(...channels) <= 6) name = "neutral";
     if (!name) result = null;
@@ -52,8 +52,7 @@ export function darkRecolor(palettes: Palettes, table: ColorTable): (css: string
       let tone = follow(curve, light);
       // Keep disabled text legible. Paler text than this sits on inverse surfaces.
       if (foreground && light < 88) tone = Math.max(tone, 45);
-      const palette = name === "error" ? ERROR_PALETTE : palettes[name];
-      result = toneOf(palette, tone);
+      result = toneOf(palettes[name], tone);
     }
     cache.set(key, result);
     return result;

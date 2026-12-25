@@ -2,7 +2,7 @@ import { Hct } from "@material/material-color-utilities";
 import { describe, expect, test } from "vitest";
 import { colorTable } from "../src/color/baseline";
 import { darkRecolor } from "../src/content/dark";
-import { ERROR_PALETTE, buildColorMap, buildPalettes, buildScheme, recolor, roleColor } from "../src/color/palette";
+import { buildColorMap, buildPalettes, buildScheme, recolor, roleColor } from "../src/color/palette";
 import { toHex, toneHex } from "../src/color/rgb";
 import { buildTokens, layer } from "../src/content/tokens";
 
@@ -92,14 +92,14 @@ describe("darkRecolor", () => {
 });
 
 describe("layer", () => {
-  const tokens = buildTokens(palettes, ERROR_PALETTE, false);
+  const tokens = buildTokens(palettes, false);
   const map = buildColorMap(palettes, table);
   const themed = layer(tokens, (css) => recolor(css, map));
   const compact = (palette: "primary" | "neutral", tone: number) =>
     `rgb(${channels(toneHex(palettes[palette], tone), ",")})`;
 
   test("declares the light scheme, or a dark one when forced", () => {
-    const forced = buildTokens(palettes, ERROR_PALETTE, true);
+    const forced = buildTokens(palettes, true);
     expect(tokens.css).toContain(`--gm3-sys-color-surface:${compact("neutral", 100)}`);
     expect(forced.css).not.toBe(tokens.css);
     expect(tokens.css).toMatch(/^:where\(html\) \{ .* \}$/);
@@ -125,8 +125,8 @@ describe("layer", () => {
 
 describe("tokens from the library's roles", () => {
   const schemes = { light: buildScheme(choice, false), dark: buildScheme(choice, true) };
-  const tokens = buildTokens(palettes, ERROR_PALETTE, false, schemes);
-  const forced = buildTokens(palettes, ERROR_PALETTE, true, schemes);
+  const tokens = buildTokens(palettes, false, schemes);
+  const forced = buildTokens(palettes, true, schemes);
   const written = (hex: string) => `rgb(${channels(hex, ",")})`;
   const role = (scheme: "light" | "dark", name: string) => written(toHex(roleColor(schemes[scheme], name)));
   const declared = (css: string) =>
@@ -149,8 +149,12 @@ describe("tokens from the library's roles", () => {
     expect(define("#131314")).toBe(`--gm3-sys-color-surface: ${role("dark", "surface")}`);
     expect(define("#ff0000")).toBe("--gm3-sys-color-surface: #ff0000");
   });
-  test("keeps our red for errors", () => {
-    expect(role("light", "error")).toBe(written(toneHex(ERROR_PALETTE, 40)));
+  test("takes errors in variables and forced dark from the library's red", () => {
+    expect(role("light", "error")).toBe(written(toneHex(palettes.error, 40)));
+    // Where the curve for dark theme takes its tone, between 30 to 84 and 40 to 80.
+    const tone = 84 - 0.4 * (Hct.fromInt(0xffb3261e).tone - 30);
+    const plain = darkRecolor(palettes, table)("color: #b3261e");
+    expect(plain).toBe(`color: rgb(${channels(toneHex(palettes.error, tone))})`);
   });
   test("rejects roles that the library lacks", () => {
     expect(() => roleColor(schemes.light, "surface-tinted")).toThrow("surface-tinted");

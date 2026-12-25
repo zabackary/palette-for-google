@@ -5,7 +5,7 @@ import {
   SchemeNeutral,
   SchemeTonalSpot,
   SchemeVibrant,
-  TonalPalette,
+  type TonalPalette,
   argbFromHex,
 } from "@material/material-color-utilities";
 import type { Settings, Variant } from "../settings";
@@ -20,14 +20,12 @@ const schemes: Record<Variant, new (hct: Hct, dark: boolean, contrast: number) =
 };
 
 export type ColorMap = Map<number, number>;
-export type Palettes = Record<PaletteName, TonalPalette>;
+export type Palettes = Record<PaletteName | "error", TonalPalette>;
 
 type Choice = Pick<Settings, "seed" | "variant">;
 
 export function buildScheme({ seed, variant }: Choice, dark: boolean): DynamicScheme {
-  const scheme = new schemes[variant](Hct.fromInt(argbFromHex(seed)), dark, 0);
-  scheme.errorPalette = ERROR_PALETTE;
-  return scheme;
+  return new schemes[variant](Hct.fromInt(argbFromHex(seed)), dark, 0);
 }
 
 /** The color of a role as CSS names it, such as "on-surface". */
@@ -46,11 +44,9 @@ export function buildPalettes(choice: Choice): Palettes {
     tertiary: scheme.tertiaryPalette,
     neutral: scheme.neutralPalette,
     neutralVariant: scheme.neutralVariantPalette,
+    error: scheme.errorPalette,
   };
 }
-
-/** Errors stay red, whatever the seed color. */
-export const ERROR_PALETTE = TonalPalette.fromInt(0xffb3261e);
 
 /** Maps every baseline literal to the same tone of the chosen palette. */
 export function buildColorMap(
