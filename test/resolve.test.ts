@@ -2,7 +2,6 @@ import { describe, expect, test } from "vitest";
 import { type PageState, buildLook, looksDifferent, resolveMode } from "../src/content/resolve";
 import { DEFAULTS, type Settings, usesVariablesOnly } from "../src/settings";
 import { APPS, SITES } from "../src/sites";
-import { bar } from "../src/sites/bar";
 import type { Site } from "../src/sites/site";
 
 const page = (state: Partial<PageState>): PageState => ({
@@ -27,9 +26,18 @@ describe("resolveMode", () => {
     expect(resolveMode(forced, page({ nativelyLight: false })).forcedDark).toBe(false);
   });
   test("themes the Google bar in a page that is no app, to match it", () => {
-    const menu = page({ app: null, isTop: false, site: bar });
+    const menu = page({ app: "bar", isTop: false, site: SITES.bar });
     expect(resolveMode(DEFAULTS, menu)).toEqual({ on: true, forcedDark: false, tinted: false, variablesOnly: false });
     expect(resolveMode(DEFAULTS, { ...menu, hostDark: true }).forcedDark).toBe(true);
+  });
+  test("turns the Google bar off by its own switch or by that of the app around it", () => {
+    const on = (off: Partial<Settings["apps"]>, state: Partial<PageState>) =>
+      resolveMode(settings({ apps: { ...DEFAULTS.apps, ...off } }), page({ isTop: false, ...state })).on;
+    expect(on({ bar: false }, { site: SITES.bar })).toBe(false);
+    expect(on({ docs: false }, { site: SITES.bar })).toBe(false);
+    expect(on({ bar: false }, { app: "bar", site: SITES.bar })).toBe(false);
+    expect(on({ bar: false }, { site: SITES.tasks })).toBe(true);
+    expect(on({ bar: false }, { isTop: true })).toBe(true);
   });
   test("has frames follow the page around them", () => {
     const frame = page({ isTop: false, site: SITES.tasks });
@@ -104,7 +112,7 @@ describe("with variables only", () => {
     expect(resolveMode(DEFAULTS, page({ app: "sheets", isTop: false, site: SITES.tasks })).variablesOnly).toBe(true);
   });
   test("never applies to the apps launcher and the account menu", () => {
-    const menu = page({ isTop: false, site: bar });
+    const menu = page({ isTop: false, site: SITES.bar });
     expect(resolveMode(DEFAULTS, menu).variablesOnly).toBe(false);
     expect(resolveMode(settings({ variablesOnly: { docs: true } }), menu).variablesOnly).toBe(false);
   });

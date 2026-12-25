@@ -2,7 +2,7 @@ import { type Message, markPage } from "../contracts";
 import {
   type Settings, changesHostDark, changesSettings, loadHostDark, loadSettings, saveHostDark,
 } from "../settings";
-import { type Host, siteForUrl } from "../sites";
+import { type Host, SITES, appForUrl } from "../sites";
 import { barAnimations } from "../sites/bar";
 import type { Animations, Site } from "../sites/site";
 import { animate } from "./animations";
@@ -71,7 +71,8 @@ export class Page {
   private applying = Promise.resolve();
 
   constructor(private place: Place) {
-    this.site = siteForUrl(location.href);
+    const own = appForUrl(location.href);
+    this.site = own && SITES[own];
     this.nativelyLight = this.lightOnly;
     // A frame can look different depending on the app around it.
     this.cacheKey = isTop ? place.host : `${place.host}/${location.hostname}`;
@@ -139,7 +140,7 @@ export class Page {
       this.render();
       if (document.readyState !== "loading") this.check();
     };
-    if (isTop && app && previous && looksDifferent(app, previous, settings)) await reveal(show);
+    if (isTop && previous && looksDifferent(app, previous, settings)) await reveal(show);
     else show();
   }
 

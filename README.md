@@ -39,7 +39,7 @@ A setup page will open after the first install to help you get set up.
 Click the extension's toolbar button while you're in one of the apps to change its settings.
 
 - Color and style: choose a preset or any custom color, then one of four palette styles (Tonal, Vibrant, Expressive or Neutral). The generated theme applies to every app. In Firefox, you can also sync your color to your Firefox theme. Unfortunately, Chrome does not offer a way to programmatically watch the browser theme.
-- App enable/disable switch: turn the theme off for any app you'd rather leave alone.
+- App enable/disable switch: turn the theme off for any app you'd rather leave alone. The apps launcher and account menu have a switch too, "Accounts and Apps Bar", which is only on the page that "Show all apps" opens.
 - Force dark theme: attempts to provide dark styles for Docs, Sheets, Slides, Vids, Classroom and Contacts, which don't have a dark theme of their own. These apps are modern enough that theme coverage is decent, but there might be some issues. I've tried to fix most of the ones I've found -- for the rest, report them on GitHub issues, please! For other apps, use the built-in appearance setting.
 - Match content to theme: blends the canvas to your background for Docs and Sheets using fancy SVG filters. It blends white pages and cells into the background. In dark theme, images may look inverted. Your files don't change, only how they look on your screen.
 - Add animations for legacy applications: adds ripples and menu animations that older apps like Docs are missing. This is something that has always bothered me.
@@ -106,7 +106,7 @@ For `pnpm run dev` to reload Chrome, also load the `dev-helper` folder as an unp
 
 `pnpm run dev` only reloads Chrome. In Firefox, reload the extension from `about:debugging` after a build.
 
-Each app has its own file in `src/sites`, with its addresses (`at`), any extra colors, its CSS fixes and any frames to leave alone (`skipsFrame`). To add one, write a file that exports a `Site` (see `src/sites/site.ts`) and list it in `src/sites/index.ts`. Pages that only embed themed apps, like Gmail, are an `Embedder` instead. The apps launcher and account menu have a `Site` too, in `src/sites/bar.ts`, but as they aren't an app, it isn't in the list. The color math is in `src/color`, and the code that applies it to pages is in `src/content`. The version number comes from `package.json`. Because this is vibe coded, I'm pretty sure the app is not very well refactored, so I would recommend just asking an AI agent to implement it for you instead of touching it by hand.
+Each app has its own file in `src/sites`, with its addresses (`at`), any extra colors, its CSS fixes and any frames to leave alone (`skipsFrame`). To add one, write a file that exports a `Site` (see `src/sites/site.ts`) and list it in `src/sites/index.ts`. Pages that only embed themed apps, like Gmail, are an `Embedder` instead. The apps launcher and account menu are a `Site` too, in `src/sites/bar.ts`. The color math is in `src/color`, and the code that applies it to pages is in `src/content`. The version number comes from `package.json`. Because this is vibe coded, I'm pretty sure the app is not very well refactored, so I would recommend just asking an AI agent to implement it for you instead of touching it by hand.
 
 ## Credits
 

@@ -16,9 +16,9 @@ export const barAnimations: Animations = {
 
 const ITEMS = "a[href], button, [role=button]";
 
-/** The launcher and the account menu. They are no app, so nothing lists them or has settings for them. */
+/** The launcher and the account menu. Being frames, they have a switch on the options page only. */
 export const bar: Site = {
-  name: "Google bar",
+  name: "Accounts and Apps Bar",
   at: [{ host: "ogs.google.com" }],
   animations: {
     ripples: ITEMS,

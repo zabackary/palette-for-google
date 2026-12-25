@@ -13,8 +13,7 @@ import { buildTokens, layer } from "./tokens";
 
 /** What is known about a page. The site is its own, which in a frame can differ from the app around it. */
 export interface PageState {
-  /** Whose settings apply. Null for the Google bar's menus in a page that is no app, such as Gmail. */
-  app: App | null;
+  app: App;
   site: Site | null;
   isTop: boolean;
   /** The page is light by itself, as far as we know. */
@@ -32,17 +31,18 @@ export interface Mode {
 }
 
 export function resolveMode(settings: Settings, { app, site, isTop, nativelyLight, hostDark }: PageState): Mode {
-  const on = !app || settings.apps[app];
-  const wantsDark = isTop ? !!site?.lightOnly && !!app && !!settings.forceDark[app] : hostDark;
-  // This depends on whose styles they are, so a frame goes by its own site if it has one.
-  // Keep's panel in Docs, for example, has no variables to theme. The Google bar has no
-  // settings, so its menus always get their plain colors replaced.
-  const styledBy = site ? APPS.find((name) => SITES[name] === site) : app;
+  // The Google bar's menus are part of the app around them, but also have a switch of their own.
+  const on = settings.apps[app] && (site !== SITES.bar || settings.apps.bar);
+  const wantsDark = isTop ? !!site?.lightOnly && !!settings.forceDark[app] : hostDark;
+  // This depends on whose styles they are, so a frame goes by its own app if it has one.
+  // Keep's panel in Docs, for example, has no variables to theme, and the Google bar's
+  // menus need their plain colors replaced in every app.
+  const styledBy = APPS.find((name) => SITES[name] === site) ?? app;
   return {
     on,
     forcedDark: on && nativelyLight && wantsDark,
-    tinted: on && isTop && !!site?.content && !!app && !!settings.tintContent[app],
-    variablesOnly: !!styledBy && usesVariablesOnly(settings, styledBy),
+    tinted: on && isTop && !!site?.content && !!settings.tintContent[app],
+    variablesOnly: usesVariablesOnly(settings, styledBy),
   };
 }
 

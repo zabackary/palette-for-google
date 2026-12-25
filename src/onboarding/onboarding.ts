@@ -94,7 +94,8 @@ $("more-colors").onclick = () => {
   // The button is gone, so the keyboard goes on from what it showed.
   swatches.focus();
 };
-APPS.forEach((app, i) => {
+// The Google bar comes with the apps, so it is not one to look for.
+APPS.filter((app) => app !== "bar").forEach((app, i) => {
   const item = document.createElement("li");
   item.textContent = SITES[app].name;
   item.style.setProperty("--index", String(i + 1));

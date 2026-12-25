@@ -20,7 +20,7 @@ import { vids } from "./vids";
 
 const sites = {
   drive, calendar, classroom, docs, sheets, slides, vids, tasks, chat, meet, contacts, account,
-  translate, gemini, keep, search,
+  translate, gemini, keep, search, bar,
 };
 /** Saved settings refer to these keys, so renaming one resets it. */
 export type App = keyof typeof sites;
@@ -43,13 +43,6 @@ export const isHost = (host: unknown): host is Host => isApp(host) || Object.key
 export function appForUrl(href: string): App | null {
   const url = new URL(href);
   return APPS.find((app) => isAt(SITES[app].at, url)) ?? null;
-}
-
-/** What themes an address: its app, or the Google bar for its menus. */
-export function siteForUrl(href: string): Site | null {
-  const app = appForUrl(href);
-  if (app) return SITES[app];
-  return isAt(bar.at, new URL(href)) ? bar : null;
 }
 
 export function embedderForUrl(href: string): EmbedderName | null {
