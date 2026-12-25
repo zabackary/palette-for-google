@@ -8,13 +8,15 @@
 
 Palette for Google is a browser extension that recolors Google's web apps from a color of your choice. Apps will use that color's Material 3 palette in place of Google's default blue and gray, with optional support for dark mode.
 
-_This is an unofficial project and isn't made or endorsed by Google._
+[Install](#install) / [Screenshots](#screenshots) / [Development](#development)
+
+_This is an unofficial project and isn't made or endorsed by Google. The majority of the code was written by Claude Opus 5.6._
 
 ## Install
 
-You'll need Chrome 111 or later, or Firefox 153 or later. Other Chromium browsers may work, but they haven't been tested.
+You'll need Chrome 111 or later, or Firefox 153 or later. Other Chromium browsers are likely supported, but I haven't tested them.
 
-Once I have the time, you'll be able to download it from the Chrome Web Store. For now, spring over [GitHub Releases](https://github.com/zabackary/palette-for-google/releases), download and unzip the zip, and load it as a development extension in your browser (see step 3).
+Once I have the time (and money, apparently), you'll be able to download it from the Chrome Web Store. For now, spring over [GitHub Releases](https://github.com/zabackary/palette-for-google/releases), download and unpack the zip, and load it as a development extension in your browser (see step 3). You won't automatically receive updates. I consider the project mostly finished, but to make sure you receive any bug fixes, make sure to either [subscribe to the releases feed, if you use a feed reader](https://github.com/zabackary/palette-for-google/releases.atom) or star the project so releases surface in your GitHub feed.
 
 If you like building from source, use Node.js 24 or later to build it:
 
@@ -28,18 +30,18 @@ If you like building from source, use Node.js 24 or later to build it:
 
 3. Load it in your browser:
    - In Chrome, open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and choose the `dist` folder.
-   - In Firefox, open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on" and choose `manifest.json` in the `dist-firefox` folder. Firefox removes temporary add-ons when it closes, so you have to load it again each time.
+   - In Firefox, open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on" and choose `manifest.json` in the `dist-firefox` folder. Firefox removes temporary add-ons when it closes, so you have to load it again each time. If you use Firefox and want me to consider packaging, please open a GH discussion.
 
-A setup page opens after first install.
+A setup page will open after the first install to help you get set up.
 
 ## Settings
 
 Click the extension's toolbar button while you're in one of the apps to change its settings.
 
-- Color and style: choose a preset or any custom color, then one of four palette styles (Tonal, Vibrant, Expressive or Neutral). These apply to every app. In Firefox, you can also sync your color to your Firefox theme.
-- App switches: turn the theme off for any app you'd rather leave alone.
-- Force dark theme: attempts to provide dark styles for Docs, Sheets, Slides, Vids, Classroom and Contacts, which don't have a dark theme of their own. There might be some issues, though I've tried to fix most of the ones I've found -- for the rest, report them on GitHub issues, please! For other apps, use the built-in own appearance setting.
-- Match content to theme: blends the canvas to your background for Docs and Sheets. It blends white pages and cells into the background. In dark theme, images may look inverted. Your files don't change, only how they look on your screen.
+- Color and style: choose a preset or any custom color, then one of four palette styles (Tonal, Vibrant, Expressive or Neutral). The generated theme applies to every app. In Firefox, you can also sync your color to your Firefox theme. Unfortunately, Chrome does not offer a way to programmatically watch the browser theme.
+- App enable/disable switch: turn the theme off for any app you'd rather leave alone.
+- Force dark theme: attempts to provide dark styles for Docs, Sheets, Slides, Vids, Classroom and Contacts, which don't have a dark theme of their own. These apps are modern enough that theme coverage is decent, but there might be some issues. I've tried to fix most of the ones I've found -- for the rest, report them on GitHub issues, please! For other apps, use the built-in appearance setting.
+- Match content to theme: blends the canvas to your background for Docs and Sheets using fancy SVG filters. It blends white pages and cells into the background. In dark theme, images may look inverted. Your files don't change, only how they look on your screen.
 - Add animations for legacy applications: adds ripples and menu animations that older apps like Docs are missing. This is something that has always bothered me.
 
 ## Screenshots
@@ -83,20 +85,20 @@ There are no analytics or central server, so please leave a star on GitHub if yo
 
 ## How?
 
-Google is slowly migrating their web apps to allow dynamic theming -- they just hardcode the themes. This extension redefines those CSS variables, named `--gm3-sys-color-*`, to the user's palette. To prevent patches of unthemed content, Colors written directly into the stylesheets are looked up in a table of Google's standard colors and swapped for the same tone in your palette. For this fallback approach, it is possible for the lookup to target incorrect colors. Keep, Gemini and Translate rely on the second method alone. Search mostly does too: a few of its newer components use the variables, but the majority don't.
+Google is slowly migrating their web apps to allow dynamic theming -- they just hardcode the dynamic theme tokens. This extension redefines those CSS variables, named `--gm3-sys-color-*` or `--dt-*`, to the user's palette. To prevent patches of unthemed content, colors written directly into the stylesheets are looked up in a table of Google's standard colors and swapped for the same tone in the color palette. For this fallback approach, it is possible for the lookup to target incorrect colors. Keep, Gemini and Translate rely on the second method alone. Search mostly does too, but a few of its newer components use the variables.
 
-The Google Docs, Slides, Sheets, and Vids editors are slowly being migrated by Google to Wiz, Google's internal framework that implements Material Design properly. Most dialogs and sidebars are currently reimplemented this way, and those new ones use theme tokens. Because of this, Google Docs' token coverage is almost 100%. I'm a big, big fan of this migration and hope to see it complete soon!
+The Google Docs, Slides, Sheets, and Vids editors are slowly being migrated by Google to Wiz, Google's internal framework that implements Material Design properly. Most dialogs and sidebars are currently reimplemented this way, and those new ones use theme tokens. Because of this, Google Docs' token coverage is almost 100%. I'm a big, big fan of this migration and hope to see it complete soon! (p.s. if you know someone that works at Google, I would love to see a blog post about this.)
 
-Forcing a dark theme moves each color to the tone that plays the same role in a dark Material 3 scheme. The pages in Docs and cells in Sheets are drawn on a canvas, which CSS colors can't reach, if "Match content to theme" is enabled, SVG filter tricks are used to theme those. We ask the browser to use grayscale rendering for text in that case, because subpixel rendering will not look great.
+Forcing a dark theme asks the palette generator to use dark tones. The pages in Docs and cells in Sheets are drawn on a canvas, which CSS colors can't reach, so if "Match content to theme" is enabled, SVG filter tricks are used to theme those. We ask the browser to use grayscale rendering for text in that case, because subpixel rendering will not look great.
 
-Google changes its apps often, and a change on their side can leave something the wrong color. If you see that, please open an issue with the app's name and a screenshot (check it for private information first).
+Google changes its apps often. Especially for legacy apps without token support, it's possible a change might break theming. If you see that, please open an issue with the app's name and a screenshot (check it for private information first).
 
 ## Development
 
 ```sh
 pnpm run build       # build into dist/ and dist-firefox/
 pnpm run typecheck   # check types
-pnpm run test        # run the tests in test/
+pnpm run test        # run the tests in test/ with Vitest
 pnpm run dev         # rebuild on save and reload the extension
 ```
 
@@ -108,7 +110,7 @@ Each app has its own file in `src/sites`, with its addresses (`at`), any extra c
 
 ## Credits
 
-Written by Claude Opus 5.6 for [zabackary](https://github.com/zabackary). We use Google's [Material Color Utilities](https://github.com/material-foundation/material-color-utilities) to generate palettes.
+Written by Claude Opus 5.6. We use Google's [Material Color Utilities](https://github.com/material-foundation/material-color-utilities) to generate palettes.
 
 ## License
 
