@@ -1,6 +1,6 @@
 /**
  * Lets a layer theme parts of a rule and keep them from the next one. What it passes
- * to hide() is out of sight while next runs.
+ * to hide() is out of sight while next runs. Layers can nest, so each marks its own.
  */
 export function hiding(
   css: string,
@@ -8,6 +8,8 @@ export function hiding(
   theme: (hide: (text: string) => string) => string,
 ): string {
   const hidden: string[] = [];
-  const themed = theme((text) => `--palette-hidden-${hidden.push(text) - 1}-`);
-  return next(themed).replace(/--palette-hidden-(\d+)-/g, (_, i) => hidden[+i]);
+  let mark = "--palette-hidden";
+  while (css.includes(`${mark}-`)) mark += "-in";
+  const themed = theme((text) => `${mark}-${hidden.push(text) - 1}-`);
+  return next(themed).replace(new RegExp(`${mark}-(\\d+)-`, "g"), (_, i) => hidden[+i]);
 }

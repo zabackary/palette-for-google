@@ -7,6 +7,9 @@ import { hiding } from "./hiding";
 // A definition starts a declaration. Values can hold parentheses, but no semicolons.
 const DEFINITION = /(?<=^|[;{]\s*)(--[\w-]+)(\s*:\s*)([^;{}]+)/g;
 
+/** A variable with a plain color to fall back on. */
+const FALLBACK = /var\(\s*(--[\w-]+)\s*,\s*(?:#[0-9a-f]+|white|black|rgba?\([^()]*\))\s*\)/gi;
+
 /** Grays, and the blues that stand for the primary color. Others have a meaning. */
 function byHue(rgb: number): PaletteName | null {
   const { hue, chroma } = toHct(rgb);
@@ -36,7 +39,7 @@ export function nameLayer(
           return palette && rewrite(toneOf(palettes[palette], toHct(rgb).tone));
         });
         return hide(name + colon + themed);
-      }),
+      }).replace(FALLBACK, (use, name: string) => (names(name) === "own" ? hide(use) : use)),
     );
   };
 }
