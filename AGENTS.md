@@ -23,7 +23,8 @@ The README covers what the extension does and where code lives. This is what isn
 - Dark detection exists because many apps have a dark theme of their own and nothing says when it is on. Frames also need it to match the page around them.
 - A render that fails is deliberately not retried.
 - `chrome.storage.local` has a quota that settings and cached stylesheets share, so anything cached needs a limit.
-- Search leaves `variables` on because a few of its newer components use them, though most don't.
+- Variables take their colors from the library's roles, and plain colors keep the tone Google gave them, as nothing says which role they play. In light theme the library's surfaces are up to two tones darker, so a plain white next to one can show. `googleTones` gives a site's variables Google's tones instead.
+- Search leaves `variables` on because a few of its newer components use them, though most don't. That is why it has `googleTones`.
 
 ## Tests
 
