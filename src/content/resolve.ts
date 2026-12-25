@@ -1,7 +1,7 @@
 import { colorTable } from "../color/baseline";
 import { buildColorMap, buildPalettes, buildScheme, recolor } from "../color/palette";
-import type { Settings } from "../settings";
-import type { App } from "../sites";
+import { type Settings, usesVariablesOnly } from "../settings";
+import { APPS, type App, SITES } from "../sites";
 import type { Site, Theme } from "../sites/site";
 import { darkRecolor, darkStyles } from "./dark";
 import { type Filter, contentFilter } from "./filters";
@@ -26,15 +26,21 @@ export interface Mode {
   on: boolean;
   forcedDark: boolean;
   tinted: boolean;
+  /** Plain colors are left alone. */
+  variablesOnly: boolean;
 }
 
 export function resolveMode(settings: Settings, { app, site, isTop, nativelyLight, hostDark }: PageState): Mode {
   const on = settings.apps[app];
   const wantsDark = isTop ? !!site?.lightOnly && !!settings.forceDark[app] : hostDark;
+  // This depends on whose styles they are, so a frame goes by its own app if it has one.
+  // Keep's panel in Docs, for example, has no variables to theme.
+  const styledBy = APPS.find((name) => SITES[name] === site) ?? app;
   return {
     on,
     forcedDark: on && nativelyLight && wantsDark,
     tinted: on && isTop && !!site?.content && !!settings.tintContent[app],
+    variablesOnly: usesVariablesOnly(settings, styledBy),
   };
 }
 
@@ -53,7 +59,7 @@ const unchanged: Recolor = (css) => css;
 /** What a mode that is on looks like. */
 export function buildLook(
   settings: Settings,
-  { forcedDark, tinted }: Mode,
+  { forcedDark, tinted, variablesOnly }: Mode,
   site: Site | null,
   /** Whether the page may have a background. Some frames rely on being see-through. */
   ownBackground: boolean,
@@ -66,7 +72,7 @@ export function buildLook(
     : { light: buildScheme(settings, false), dark: buildScheme(settings, true) };
   const tokens = site?.variables === false ? null : buildTokens(palettes, forcedDark, schemes);
   let byValue: Recolor | null;
-  if (settings.variablesOnly) byValue = null;
+  if (variablesOnly) byValue = null;
   else if (forcedDark) byValue = darkRecolor(palettes, table);
   else {
     const map = buildColorMap(palettes, table, site?.like);
@@ -90,7 +96,10 @@ export function buildLook(
 
 /** Whether two settings make an app's page look different at rest. */
 export function looksDifferent(app: App, before: Settings, after: Settings): boolean {
-  const look = ({ apps, seed, variant, variablesOnly, forceDark, tintContent }: Settings) =>
-    apps[app] ? JSON.stringify([seed, variant, variablesOnly, !!forceDark[app], !!tintContent[app]]) : "off";
+  const look = (settings: Settings) => {
+    const { apps, seed, variant, forceDark, tintContent } = settings;
+    if (!apps[app]) return "off";
+    return JSON.stringify([seed, variant, usesVariablesOnly(settings, app), !!forceDark[app], !!tintContent[app]]);
+  };
   return look(before) !== look(after);
 }

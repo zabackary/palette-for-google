@@ -1,8 +1,8 @@
 import type { Message } from "../contracts";
-import { type Settings, changesSettings } from "../settings";
+import { type Settings, changesSettings, usesVariablesOnly } from "../settings";
 import { APPS, type App, LIGHT_ONLY, SITES, WITH_CONTENT, appForUrl, forAll } from "../sites";
 import { $, bind, change, load, loadFirst, renderControls, setUpControls, state } from "../ui/state";
-import { SWATCHES } from "../ui/theme";
+import { SWATCHES, setLabel } from "../ui/theme";
 
 type ToggleName = "apps" | "forceDark" | "tintContent";
 /** The options page is this popup in a tab of its own, so it has no app to start with. */
@@ -19,6 +19,9 @@ const openTab = chrome.tabs.query({ active: true, currentWindow: true }).then(([
   const app = tab?.url ? appForUrl(tab.url) : null;
   return { id: tab?.id, app };
 });
+
+/** The app that the menu on the logo is about. The options page has none. */
+let menuApp: App | null = null;
 
 let applying = false;
 /** How long the controls may stay locked if the page never answers. */
@@ -54,7 +57,11 @@ async function update(changes: Partial<Settings>) {
 function render() {
   const { settings } = state;
   renderControls();
-  $<HTMLInputElement>("variables-only").checked = settings.variablesOnly;
+  if (menuApp) {
+    $<HTMLInputElement>("variables-only").checked = usesVariablesOnly(settings, menuApp);
+    $("reset-variables-only").dataset.unused = String(settings.variablesOnly[menuApp] === undefined);
+  }
+  $("reset-all-variables-only").dataset.unused = String(!Object.keys(settings.variablesOnly).length);
   for (const { id, name, apps } of GLOBAL) {
     const on = apps.filter((app) => settings[name][app]).length;
     const box = $<HTMLInputElement>(id);
@@ -68,7 +75,7 @@ function render() {
     box.dataset.unused = String(name !== "apps" && !settings.apps[app]);
   }
   for (const control of document.querySelectorAll<HTMLInputElement | HTMLButtonElement>(
-    "input, #swatches button, #browser-color, #variants button",
+    "input, #swatches button, #browser-color, #variants button, #debug-menu button",
   )) {
     control.disabled = applying || control.dataset.unused === "true";
   }
@@ -77,12 +84,19 @@ function render() {
 
 setUpControls(SWATCHES, update, render);
 
-bind("variables-only", update, ({ checked }) => ({ variablesOnly: checked }));
+bind("variables-only", update, ({ checked }) => ({
+  variablesOnly: { ...state.settings.variablesOnly, [menuApp!]: checked },
+}));
+$("reset-variables-only").onclick = () => {
+  const { [menuApp!]: _, ...variablesOnly } = state.settings.variablesOnly;
+  update({ variablesOnly });
+};
+$("reset-all-variables-only").onclick = () => update({ variablesOnly: {} });
 const debugMenu = $("debug-menu");
 document.querySelector<HTMLElement>("h1 img")!.oncontextmenu = (event) => {
   event.preventDefault();
   debugMenu.hidden = false;
-  $("variables-only").focus();
+  debugMenu.querySelector<HTMLElement>(".row:not([hidden]) input, button:enabled:not([hidden])")?.focus();
 };
 document.addEventListener("pointerdown", ({ target }) => {
   if (!debugMenu.contains(target as Node)) debugMenu.hidden = true;
@@ -156,6 +170,14 @@ async function initSites() {
     card.hidden = card.dataset.app !== current;
   }
   $("unsupported").hidden = current !== null;
+  if (!current) return;
+  menuApp = current;
+  const toggleRow = $("variables-only").parentElement!;
+  const reset = $("reset-variables-only");
+  setLabel(toggleRow, `Use CSS variables only for ${SITES[current].name}`);
+  setLabel(reset, `Reset CSS variables only for ${SITES[current].name}`);
+  toggleRow.hidden = reset.hidden = false;
+  render();
 }
 $("show-all").onclick = async () => {
   await chrome.runtime.openOptionsPage();

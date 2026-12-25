@@ -7,7 +7,9 @@ header { position: relative; }
   position: absolute; top: calc(100% + 4px); left: 0; z-index: 1; padding: 4px 0; border-radius: 8px;
   background: var(--surface-container); box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 2px 6px 2px rgb(0 0 0 / .15);
 }
-#debug-menu .row { margin-inline: 0; padding: 4px 12px; border-radius: 0; }
+#debug-menu .row { width: 100%; margin-inline: 0; padding: 4px 12px; border-radius: 0; }
+#debug-menu button { border: 0; background: none; color: inherit; text-align: start; }
+#debug-menu button[data-unused="true"] { opacity: .5; cursor: default; }
 h2 { font-size: 12px; line-height: 16px; font-weight: 600; margin: 20px 0 8px; color: var(--on-surface-variant); }
 p { margin: 0; font-size: 12px; line-height: 16px; }
 /* Rows reach past their text, so that hover and ripple don't end right at it. */

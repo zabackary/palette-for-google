@@ -26,6 +26,7 @@ const names: VariableNames = (name) => (PART.test(name) ? "hue" : undefined);
 export const tasks: Site = {
   name: "Tasks",
   at: [{ host: "tasks.google.com" }],
+  variablesOnly: true,
   isPanel: always,
   names,
   // The same surfaces and chips, in Tasks' own light and dark themes.

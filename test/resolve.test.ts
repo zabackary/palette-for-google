@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { type PageState, buildLook, looksDifferent, resolveMode } from "../src/content/resolve";
-import { DEFAULTS, type Settings } from "../src/settings";
-import { SITES } from "../src/sites";
+import { DEFAULTS, type Settings, usesVariablesOnly } from "../src/settings";
+import { APPS, SITES } from "../src/sites";
 import type { Site } from "../src/sites/site";
 
 const page = (state: Partial<PageState>): PageState => ({
@@ -14,12 +14,12 @@ describe("resolveMode", () => {
 
   test("does nothing for an app that is off", () => {
     const off = { ...forced, apps: { ...DEFAULTS.apps, docs: false } };
-    expect(resolveMode(off, page({}))).toEqual({ on: false, forcedDark: false, tinted: false });
+    expect(resolveMode(off, page({}))).toEqual({ on: false, forcedDark: false, tinted: false, variablesOnly: true });
   });
   test("only forces and tints what offers it", () => {
-    expect(resolveMode(forced, page({}))).toEqual({ on: true, forcedDark: true, tinted: true });
+    expect(resolveMode(forced, page({}))).toEqual({ on: true, forcedDark: true, tinted: true, variablesOnly: true });
     expect(resolveMode(forced, page({ app: "drive", site: SITES.drive }))).toEqual({
-      on: true, forcedDark: false, tinted: false,
+      on: true, forcedDark: false, tinted: false, variablesOnly: true,
     });
   });
   test("never darkens what is dark already", () => {
@@ -27,26 +27,26 @@ describe("resolveMode", () => {
   });
   test("has frames follow the page around them", () => {
     const frame = page({ isTop: false, site: SITES.tasks });
-    expect(resolveMode(forced, frame)).toEqual({ on: true, forcedDark: false, tinted: false });
+    expect(resolveMode(forced, frame)).toEqual({ on: true, forcedDark: false, tinted: false, variablesOnly: true });
     expect(resolveMode(settings({}), { ...frame, hostDark: true }).forcedDark).toBe(true);
   });
 });
 
 test("buildLook adds only what the mode needs", () => {
-  const plain = buildLook(DEFAULTS, { on: true, forcedDark: false, tinted: false }, SITES.docs, true);
+  const plain = buildLook(DEFAULTS, { on: true, forcedDark: false, tinted: false, variablesOnly: false }, SITES.docs, true);
   expect(plain.css).toContain("--gm3-sys-color-primary:");
   expect(plain.css).not.toContain("url(#palette-content-filter)");
   expect(plain.filters).toEqual({});
-  const full = buildLook(DEFAULTS, { on: true, forcedDark: true, tinted: true }, SITES.docs, true);
+  const full = buildLook(DEFAULTS, { on: true, forcedDark: true, tinted: true, variablesOnly: false }, SITES.docs, true);
   expect(full.css).toContain("url(#palette-content-filter)");
   expect(Object.keys(full.filters)).toEqual(["palette-content-filter"]);
-  const byValue = buildLook(DEFAULTS, { on: true, forcedDark: false, tinted: false }, SITES.keep, true);
+  const byValue = buildLook(DEFAULTS, { on: true, forcedDark: false, tinted: false, variablesOnly: false }, SITES.keep, true);
   expect(byValue.css).not.toContain("--gm3-sys-color-primary:");
 });
 
 test("buildLook takes tones from the library, or from Google's baseline where a site says so", () => {
   const surface = (site: Site) =>
-    buildLook(DEFAULTS, { on: true, forcedDark: false, tinted: false }, site, true).css.match(
+    buildLook(DEFAULTS, { on: true, forcedDark: false, tinted: false, variablesOnly: false }, site, true).css.match(
       /--gm3-sys-color-surface:([^;]+)/,
     )![1];
   expect(surface(SITES.search)).toBe("rgb(255,255,255)");
@@ -55,7 +55,7 @@ test("buildLook takes tones from the library, or from Google's baseline where a 
 
 test("keeps the interface as white as a Docs document without pages", () => {
   const css = (forcedDark: boolean, tinted: boolean) =>
-    buildLook(DEFAULTS, { on: true, forcedDark, tinted }, SITES.docs, true).css;
+    buildLook(DEFAULTS, { on: true, forcedDark, tinted, variablesOnly: false }, SITES.docs, true).css;
   const white = "--gm3-sys-color-surface: #fff";
   expect(css(false, false)).toContain(white);
   for (const other of [css(false, true), css(true, false), css(true, true)]) expect(other).not.toContain(white);
@@ -63,7 +63,7 @@ test("keeps the interface as white as a Docs document without pages", () => {
 
 describe("with variables only", () => {
   const recolorOf = (site: Site, forcedDark = false) =>
-    buildLook(settings({ variablesOnly: true }), { on: true, forcedDark, tinted: false }, site, true).recolor;
+    buildLook(DEFAULTS, { on: true, forcedDark, tinted: false, variablesOnly: true }, site, true).recolor;
 
   test.each([false, true])("leaves plain colors alone, with forced dark %s", (forcedDark) => {
     const plain = "color: #0b57d0; background: #fff;";
@@ -78,6 +78,25 @@ describe("with variables only", () => {
     expect(themed).not.toContain("--gem-sys-color--primary: #0b57d0");
     expect(themed).toContain(" color: #0b57d0;");
   });
+  test("is the default for some apps, which settings can change", () => {
+    const on = (changes: Partial<Settings>) => APPS.filter((app) => usesVariablesOnly(settings(changes), app));
+    const defaults = ["drive", "calendar", "docs", "slides", "vids", "tasks"];
+    expect(on({})).toEqual(defaults);
+    expect(on({ variablesOnly: { drive: false, search: true } })).toEqual([...defaults.slice(1), "search"]);
+  });
+  test("falls back to the defaults for the boolean that this once was", () => {
+    for (const old of [true, false]) {
+      const stored = settings({ variablesOnly: old as any });
+      expect(usesVariablesOnly(stored, "docs")).toBe(true);
+      expect(usesVariablesOnly(stored, "sheets")).toBe(false);
+    }
+  });
+  test("goes by the app that a frame belongs to, or else by the one around it", () => {
+    const inDocs = (site: Site | null) => resolveMode(DEFAULTS, page({ isTop: false, site })).variablesOnly;
+    expect(inDocs(SITES.keep)).toBe(false);
+    expect(inDocs(null)).toBe(true);
+    expect(resolveMode(DEFAULTS, page({ app: "sheets", isTop: false, site: SITES.tasks })).variablesOnly).toBe(true);
+  });
   test("does not touch the styles of a site without variables", () => {
     expect(recolorOf(SITES.keep)).toBeNull();
   });
@@ -87,5 +106,6 @@ test("looksDifferent ignores what does not show at rest", () => {
   expect(looksDifferent("docs", DEFAULTS, settings({ animations: true }))).toBe(false);
   expect(looksDifferent("docs", DEFAULTS, settings({ forceDark: { sheets: true } }))).toBe(false);
   expect(looksDifferent("docs", DEFAULTS, settings({ seed: "#0061a4" }))).toBe(true);
-  expect(looksDifferent("docs", DEFAULTS, settings({ variablesOnly: true }))).toBe(true);
+  expect(looksDifferent("docs", DEFAULTS, settings({ variablesOnly: { docs: false } }))).toBe(true);
+  expect(looksDifferent("docs", DEFAULTS, settings({ variablesOnly: { docs: true, sheets: true } }))).toBe(false);
 });

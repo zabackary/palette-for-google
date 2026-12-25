@@ -7,7 +7,7 @@ import { type App, SITES } from "../src/sites";
 
 const palettes = buildPalettes(DEFAULTS);
 const recolorOf = (app: App, variablesOnly = true) =>
-  buildLook({ ...DEFAULTS, variablesOnly }, { on: true, forcedDark: false, tinted: false }, SITES[app], true).recolor!;
+  buildLook(DEFAULTS, { on: true, forcedDark: false, tinted: false, variablesOnly }, SITES[app], true).recolor!;
 const as = (palette: keyof Palettes, hex: string) => toneHex(palettes[palette], toHct(fromHex(hex)).tone);
 
 describe("variables of a site's own", () => {

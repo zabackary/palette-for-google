@@ -1,4 +1,4 @@
-import { APPS, type App, type Host } from "./sites";
+import { APPS, type App, type Host, SITES } from "./sites";
 
 export const VARIANTS = {
   tonal: "Tonal",
@@ -16,8 +16,11 @@ export interface Settings {
   variant: Variant;
   /** Only read for sites with animations. */
   animations: boolean;
-  /** For debugging: leaves plain colors alone, to show what the variables cover by themselves. */
-  variablesOnly: boolean;
+  /**
+   * Only has the apps whose own default was changed. Read it with usesVariablesOnly().
+   * This was once a boolean, which can still be stored and has to count as empty.
+   */
+  variablesOnly: Partial<Record<App, boolean>>;
   apps: Record<App, boolean>;
   /** Only read for sites marked lightOnly. */
   forceDark: Partial<Record<App, boolean>>;
@@ -30,11 +33,15 @@ export const DEFAULTS: Settings = {
   followBrowser: false,
   variant: "tonal",
   animations: false,
-  variablesOnly: false,
+  variablesOnly: {},
   apps: Object.fromEntries(APPS.map((app) => [app, true])) as Record<App, boolean>,
   forceDark: {},
   tintContent: {},
 };
+
+/** Whether an app's plain colors are left alone, so that only its variables are themed. */
+export const usesVariablesOnly = ({ variablesOnly }: Settings, app: App): boolean =>
+  variablesOnly[app] ?? !!SITES[app].variablesOnly;
 
 export async function loadSettings(): Promise<Settings> {
   const stored = (await chrome.storage.sync.get(DEFAULTS as any)) as unknown as Settings;

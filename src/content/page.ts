@@ -67,7 +67,7 @@ export class Page {
    * looked at once it has styles, because it may be dark already.
    */
   private nativelyLight: boolean;
-  private mode: Mode = { on: false, forcedDark: false, tinted: false };
+  private mode: Mode = { on: false, forcedDark: false, tinted: false, variablesOnly: false };
   private applying = Promise.resolve();
 
   constructor(private place: Place) {

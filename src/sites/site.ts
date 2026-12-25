@@ -63,6 +63,11 @@ export interface Site {
    */
   variables?: boolean;
   /**
+   * The variables cover enough here that replacing plain colors as well does more harm
+   * than good. This is a default, which the menu on the popup's logo can change.
+   */
+  variablesOnly?: boolean;
+  /**
    * Gives the variables the tones of Google's baseline instead of the library's, to
    * match the plain colors around them. For sites that use few variables.
    */

@@ -5,6 +5,7 @@ import type { Site } from "./site";
 export const slides: Site = {
   name: "Slides",
   at: editorAt("presentation"),
+  variablesOnly: true,
   lightOnly: true,
   animations: editorAnimations,
   colors: editorColors,

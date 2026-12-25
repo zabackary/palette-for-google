@@ -29,6 +29,7 @@ const PAGELESS_WHITE = "body.docs-body-pageless { --gm3-sys-color-surface: #fff;
 export const docs: Site = {
   name: "Docs",
   at: editorAt("document"),
+  variablesOnly: true,
   lightOnly: true,
   darkWorksWell: true,
   animations: editorAnimations,
