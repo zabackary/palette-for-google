@@ -1,6 +1,6 @@
 import type { Message } from "../contracts";
 import { type Settings, changesSettings, usesVariablesOnly } from "../settings";
-import { APPS, type App, LIGHT_ONLY, SITES, WITH_CONTENT, appForUrl, forAll } from "../sites";
+import { APPS, type App, LIGHT_ONLY, SITES, WITH_CONTENT, appForUrl, forAll, siteForUrl } from "../sites";
 import { $, bind, change, load, loadFirst, renderControls, setUpControls, state } from "../ui/state";
 import { SWATCHES, setLabel } from "../ui/theme";
 
@@ -17,10 +17,12 @@ const GLOBAL = [
 const openTab = chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
   // The URL is readable because opening the popup grants activeTab.
   const app = tab?.url ? appForUrl(tab.url) : null;
-  return { id: tab?.id, app };
+  // An editor's homepage belongs to its app, but has styles of its own.
+  const ownStyles = !!app && siteForUrl(tab.url!) === SITES[app];
+  return { id: tab?.id, app, ownStyles };
 });
 
-/** The app that the menu on the logo is about. The options page has none. */
+/** The app that the menu on the logo is about. The options page and the editors' homepages have none. */
 let menuApp: App | null = null;
 
 let applying = false;
@@ -165,12 +167,12 @@ for (const app of APPS) {
 async function initSites() {
   $("show-all").hidden = isOptions;
   if (isOptions) return;
-  const { app: current } = await openTab;
+  const { app: current, ownStyles } = await openTab;
   for (const card of document.querySelectorAll<HTMLElement>("[data-app]")) {
     card.hidden = card.dataset.app !== current;
   }
   $("unsupported").hidden = current !== null;
-  if (!current) return;
+  if (!current || !ownStyles) return;
   menuApp = current;
   const toggleRow = $("variables-only").parentElement!;
   const reset = $("reset-variables-only");
